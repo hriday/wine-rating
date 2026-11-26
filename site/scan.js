@@ -249,7 +249,9 @@ Read the label and reply with only one JSON object:
  "country": string|null,
  "vintage": number|null,    // the harvest year printed on the bottle; NOT a founding year ("Est. 1868") or award year
  "non_vintage": boolean,    // true only if the label says NV / Non-Vintage / Multi-Vintage
- "grape_wine": boolean,     // false for fruit, flower, honey (mead) or rice (sake) wines, cider, beer, spirits
+ "drink": string,           // one of: wine (grape, still or sparkling), fortified_wine (port, sherry), aromatized_wine
+                            // (vermouth, Lillet), fruit_or_flower_wine (incl. mead), sake, cider_or_beer,
+                            // spirit_or_liqueur (incl. Aperol, Campari), not_a_drink
  "region_id": string|null}  // best match from the list below, or null
 For region_id pick the ONE chart below that best covers where this wine's grapes come from and its style
 (examples: a Lodi Zinfandel -> ca_zinfandel; a Marlborough Sauvignon Blanc -> marlborough; a Cachapoal

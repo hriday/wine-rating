@@ -299,7 +299,7 @@ footer { color: var(--muted); font-size: 12.5px; display: grid; gap: 6px; max-wi
 </div>
 <div class="tip" id="tip" hidden></div>
 
-<script src="scan.js?v=15"></script>
+<script src="scan.js?v=16"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const ICON = {
@@ -802,7 +802,17 @@ function readAs(s) {
 function scanVerdict(s) {
   if (s.example) return null;
   if (s.notLabel) return ["Not a wine label", "That doesn't look like a wine label. Try a photo of the front of the bottle."];
-  if (s.notGrape) return ["Not a grape wine", `${s.ai.producer || "This"} is made from something other than grapes (fruit, flowers, honey or rice). Vintage charts only rate grape wines, so there's no year rating for it.`];
+  // Not every bottle is a vintage wine. Say what it is, plainly: these are answers, not errors.
+  const who = s.ai.producer || "This";
+  const KIND = {
+    aromatized_wine: ["An aperitif wine", `${who} is an aromatized wine, an aperitif made from wine with herbs and spices (like vermouth). It's blended from several years for a consistent taste, so there's no vintage to rate.`],
+    fruit_or_flower_wine: ["Not a grape wine", `${who} is made from fruit, flowers or honey rather than grapes. Vintage charts only rate grape wines, so there's no year rating for it.`],
+    sake: ["Sake, not wine", `${who} is a sake. Vintage charts only rate grape wines from a single harvest.`],
+    cider_or_beer: ["Not a wine", `${who} is a cider or beer. Vintage charts only rate grape wines from a single harvest.`],
+    spirit_or_liqueur: ["A spirit or aperitif, not a wine", `${who} is a spirit-based drink (an aperitif, liqueur or spirit). Vintage charts only rate wines from a single harvest, so there's nothing to look up here.`],
+  };
+  if (KIND[s.drink]) return KIND[s.drink];
+  if (s.drink === "fortified_wine" && !s.vintage) return ["No vintage year", `${who} is a fortified wine. Most are blends of several years; only vintage ports, madeiras and some sherries carry a year.`];
   const m = aiMiss(s);
   if (!m) return null;
   const where = s.ai && (s.ai.place || s.ai.country);
@@ -824,7 +834,7 @@ function scanFromAI(ai) {
   const id = str(ai.region_id) && CAT[ai.region_id] ? ai.region_id : cands[0] ? cands[0].region : "";
   const y = Number.isInteger(ai.vintage) && ai.vintage >= 1950 && ai.vintage <= new Date().getFullYear() ? ai.vintage : null;
   SCAN = { ai: { producer: str(ai.producer), wine: str(ai.wine), grape: str(ai.grape), place: str(ai.place), country: str(ai.country) },
-           cands, region: id, vintage: y, nonVintage: ai.non_vintage === true && !y, notLabel: ai.not_label === true, notGrape: ai.grape_wine === false };
+           cands, region: id, vintage: y, nonVintage: ai.non_vintage === true && !y, notLabel: ai.not_label === true || ai.drink === "not_a_drink", drink: str(ai.drink) };
 }
 function viewScan() {
   if (!SCAN) scanFrom(EXAMPLE_TEXT, true);
@@ -895,7 +905,8 @@ async function runScan(file) {
     const r = await Scanner.readLabel(file, set, D.catalog);
     file = null; // drop our reference to the photo
     set("match");
-    if (r.ai) scanFromAI(r.ai); else { scanFrom(r.text, false); SCAN.fallback = r.fallback; SCAN.why = r.why; }
+    try { if (r.ai) scanFromAI(r.ai); else { scanFrom(r.text, false); SCAN.fallback = r.fallback; SCAN.why = r.why; } }
+    catch { SCAN = { cands: [], region: "", vintage: null, text: "" }; }
     steps.forEach((li) => (li.className = "done"));
     renderScanResult();
   } catch (e) {
