@@ -1,0 +1,29 @@
+# Large / machine-local things we never commit
+bin/
+db/
+data/raw/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+catboost_info/
+outputs/results/quick/
+.playwright-mcp/
+site/vendor/
+.env
+logs/
+
+# Critic scores are not redistributed (see data/ratings_sources.md): build your own.
+data/ratings*.csv
+!data/ratings_example.csv
+site/data.json
+outputs/results/modelling_table.csv
+outputs/results/forecast_recent.csv
+outputs/results/backtest_vintages.csv
+outputs/results/fire_test_*.csv
+!outputs/results/fire_test_metrics.csv
+outputs/results/okanagan_check.csv
+outputs/results/weather_only_predictions.csv
+outputs/results/weather_only_test.csv
+outputs/results/predictions_*.csv
+outputs/results/quick/

@@ -1,0 +1,57 @@
+region,label,country,style,lat,lon,hemisphere,in_main_chart,weather_start
+bordeaux,Bordeaux Left Bank,France,Red,45.20,-0.75,N,1,1950-01-01
+bordeaux_right,Bordeaux Right Bank,France,Red,44.89,-0.16,N,1,1989-10-01
+sauternes,Sauternes,France,Sweet white,44.53,-0.34,N,1,1989-10-01
+burgundy,Burgundy Côte de Nuits,France,Red,47.02,4.84,N,1,1950-01-01
+burgundy_beaune,Burgundy Côte de Beaune,France,Red,46.98,4.77,N,1,1989-10-01
+burgundy_white,Burgundy,France,White,46.95,4.75,N,1,1983-10-01
+champagne,Champagne,France,Sparkling,49.04,3.96,N,1,1989-10-01
+loire_cabfranc,Loire,France,Cabernet Franc,47.17,0.24,N,1,1989-10-01
+loire_chenin,Loire,France,Chenin Blanc,47.41,0.80,N,1,1989-10-01
+loire_sauvignon,Loire,France,Sauvignon Blanc,47.33,2.84,N,1,1989-10-01
+rhone_north,Northern Rhône,France,Red,45.07,4.85,N,1,1989-10-01
+rhone_south,Southern Rhône,France,Red,44.06,4.83,N,1,1989-10-01
+alsace,Alsace,France,White,48.08,7.33,N,1,1989-10-01
+piedmont,Piedmont,Italy,Nebbiolo,44.61,7.94,N,1,1989-10-01
+bolgheri,Bolgheri & Maremma,Italy,Red,43.23,10.61,N,1,1989-10-01
+brunello,Brunello di Montalcino,Italy,Sangiovese,43.06,11.49,N,1,1989-10-01
+chianti,Chianti Classico,Italy,Sangiovese,43.52,11.32,N,1,1989-10-01
+rioja,Rioja,Spain,Red,42.50,-2.65,N,1,1989-10-01
+ribera,Ribera del Duero,Spain,Red,41.60,-4.12,N,1,1989-10-01
+priorat,Priorat,Spain,Red,41.20,0.78,N,1,1989-10-01
+douro,Douro,Portugal,Red,41.19,-7.54,N,1,1950-01-01
+mosel,Mosel,Germany,Riesling,49.92,7.07,N,1,1950-01-01
+wachau,Austria (Wachau),Austria,White,48.38,15.52,N,1,1989-10-01
+napa,Napa Valley,United States,Cabernet,38.50,-122.40,N,1,1950-01-01
+ca_chardonnay,California,United States,Chardonnay,38.25,-122.35,N,1,1989-10-01
+ca_merlot,California,United States,Merlot,38.35,-122.50,N,1,1989-10-01
+ca_pinot,California,United States,Pinot Noir,38.48,-122.85,N,1,1989-10-01
+ca_zinfandel,California,United States,Zinfandel,38.65,-122.95,N,1,1989-10-01
+ca_rhone,California,United States,Rhône-style reds,35.63,-120.69,N,1,1989-10-01
+oregon,Oregon (Willamette),United States,Pinot Noir,45.25,-123.05,N,1,1989-10-01
+washington,Washington (Columbia Valley),United States,Red,46.29,-119.44,N,1,1989-10-01
+barossa,Barossa & McLaren Vale,Australia,Shiraz,-34.53,138.95,S,1,1950-01-01
+victoria,Victoria (Heathcote),Australia,Shiraz,-36.92,144.70,S,1,1989-10-01
+nz_pinot,New Zealand (Central Otago),New Zealand,Pinot Noir,-45.03,169.19,S,1,1989-10-01
+south_africa,South Africa (Stellenbosch),South Africa,Red,-33.93,18.86,S,1,1989-10-01
+mendoza,Mendoza,Argentina,Malbec,-33.05,-68.88,S,1,1989-10-01
+chile,Chile (Colchagua),Chile,Red,-34.64,-71.30,S,1,1989-10-01
+okanagan,Okanagan,Canada,All,49.18,-119.55,N,0,1950-01-01
+niagara,Niagara Peninsula,Canada,All,43.15,-79.30,N,0,1989-10-01
+finger_lakes,Finger Lakes,United States,All,42.55,-76.90,N,0,1989-10-01
+rheingau,Rheingau,Germany,Riesling,50.00,8.00,N,0,1989-10-01
+tokaj,Tokaj,Hungary,Sweet white,48.12,21.41,N,0,1989-10-01
+valpolicella,Valpolicella,Italy,Red,45.53,10.88,N,0,1989-10-01
+prosecco,Prosecco (Valdobbiadene),Italy,Sparkling,45.90,12.00,N,0,1989-10-01
+rias_baixas,Rías Baixas,Spain,White,42.45,-8.60,N,0,1989-10-01
+jerez,Jerez,Spain,Sherry,36.70,-6.13,N,0,1989-10-01
+santorini,Santorini,Greece,White,36.40,25.45,N,0,1989-10-01
+kakheti,Kakheti,Georgia,All,41.92,45.47,N,0,1989-10-01
+bekaa,Bekaa Valley,Lebanon,Red,33.85,35.90,N,0,1989-10-01
+ningxia,Ningxia,China,Red,38.45,106.00,N,0,1989-10-01
+hunter,Hunter Valley,Australia,All,-32.78,151.28,S,0,1989-10-01
+margaret_river,Margaret River,Australia,All,-33.95,115.07,S,0,1989-10-01
+coonawarra,Coonawarra,Australia,Cabernet,-37.29,140.83,S,0,1989-10-01
+tasmania,Tasmania (Tamar Valley),Australia,All,-41.30,146.95,S,0,1989-10-01
+marlborough,Marlborough,New Zealand,Sauvignon Blanc,-41.52,173.86,S,0,1989-10-01
+uruguay,Uruguay (Canelones),Uruguay,Tannat,-34.52,-56.28,S,0,1989-10-01

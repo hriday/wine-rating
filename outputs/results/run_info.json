@@ -1,0 +1,14 @@
+{
+  "date": "2026-11-25",
+  "seed": 42,
+  "threshold": 92,
+  "tabpfn_weights": "v2",
+  "quick": false,
+  "rows": 1004,
+  "versions": {
+    "tabpfn": "10.2.0",
+    "tabicl": "2.2.0",
+    "catboost": "1.2.10",
+    "scikit-learn": "1.9.1"
+  }
+}

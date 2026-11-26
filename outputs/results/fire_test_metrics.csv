@@ -1,0 +1,7 @@
+model,features,MAE,R2,MAE_smoke_years,MAE_other_years,n_smoke
+CatBoost (tuned),weather,2.553,0.09,2.669,2.55,17.0
+CatBoost (tuned),weather + fire,2.572,0.08,2.595,2.572,17.0
+Ridge (all features),weather,2.552,0.1,3.325,2.536,17.0
+Ridge (all features),weather + fire,2.549,0.103,3.472,2.53,17.0
+TabICL,weather,2.524,0.121,2.592,2.523,17.0
+TabICL,weather + fire,2.52,0.121,2.596,2.519,17.0

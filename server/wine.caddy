@@ -1,0 +1,33 @@
+# wine.moosha.org: the Vintage Outlook site (static files from the wine-vintage project).
+# Files are copied to /var/www/wine with rsync from the project folder (site/).
+# /api/* goes to the label-reading backend (wine-label.service, 127.0.0.1:8090).
+wine.moosha.org {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "geolocation=(), microphone=()"
+	}
+
+	handle /api/* {
+		request_body {
+			max_size 4MB
+		}
+		# The backend rate-limits on the first X-Forwarded-For address: force it to the real client.
+		reverse_proxy 127.0.0.1:8090 {
+			header_up X-Forwarded-For {remote_host}
+		}
+		header Cache-Control "no-store"
+	}
+
+	handle {
+		root * /var/www/wine
+		file_server
+		# Data and page can change on each deploy; the big OCR/HEIC libraries do not.
+		@vendor path /vendor/*
+		header @vendor Cache-Control "public, max-age=604800"
+		@fresh not path /vendor/*
+		header @fresh Cache-Control "no-cache"
+	}
+}

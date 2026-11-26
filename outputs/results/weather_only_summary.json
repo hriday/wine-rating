@@ -1,0 +1,10 @@
+{
+ "charts": 37,
+ "vintages": 1004,
+ "mae_weather": 2.88,
+ "mae_no_weather": 3.23,
+ "mae_no_weather_trend": 3.02,
+ "bias_since_2015": -0.84,
+ "median_corr_within_chart": 0.45,
+ "charts_where_weather_helps": 28
+}

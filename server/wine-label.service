@@ -1,0 +1,25 @@
+# systemd unit for the label-reading backend (installed to /etc/systemd/system/).
+[Unit]
+Description=wine.moosha.org label reader (Claude)
+After=network-online.target
+
+[Service]
+User=winelabel
+Group=winelabel
+WorkingDirectory=/opt/wine-label
+EnvironmentFile=/etc/wine-label/env
+ExecStart=/opt/wine-label/venv/bin/uvicorn label_api:app --host 127.0.0.1 --port 8090 --workers 1 --no-access-log
+Restart=on-failure
+# Hardening: read-only system, no writes anywhere, small memory budget.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+MemoryMax=400M
+
+[Install]
+WantedBy=multi-user.target

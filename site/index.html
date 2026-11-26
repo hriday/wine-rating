@@ -1,0 +1,1051 @@
+<meta charset="utf-8">
+<title>Vintage Outlook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: brand + three view tabs; each view is a single column of panels.
+   Quality uses one claret ramp (t0 weak -> t4 exceptional), validated for both themes. */
+:root {
+  --bg: #f4f5f1; --surface: #ffffff; --ink: #161a18; --ink-2: #4c534f; --muted: #7f8782;
+  --line: #dde1da; --band: #e9ece6; --accent: #7b1e3a; --accent-soft: #f3e4e9;
+  --good: #0a7d0a; --warn: #a86f00; --serious: #c2542b; --crit: #c23333;
+  --t0: #d98fa8; --t1: #c26483; --t2: #a33e62; --t3: #7f2147; --t4: #560d2c;
+  --t0f: #161a18; --t1f: #161a18; --t2f: #ffffff; --t3f: #ffffff; --t4f: #ffffff;
+  --series: #2a78d6;
+  --r-bordeaux: #2a78d6; --r-burgundy: #eb6834; --r-mosel: #1baf7a; --r-napa: #eda100;
+  --r-barossa: #e87ba4; --r-douro: #008300; --r-okanagan: #6250d6;
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121513; --surface: #1b1f1c; --ink: #eceeea; --ink-2: #b8beb9; --muted: #8b928d;
+  --line: #2d332f; --band: #262b27; --accent: #e07a9a; --accent-soft: #3a1f29;
+  --good: #3fbf3f; --warn: #f0b429; --serious: #ec835a; --crit: #ef6b6b;
+  --t0: #83405b; --t1: #a5536f; --t2: #c56c8d; --t3: #df90ab; --t4: #f4c0d2;
+  --t0f: #ffffff; --t1f: #ffffff; --t2f: #121513; --t3f: #121513; --t4f: #121513;
+  --series: #3987e5;
+  --r-bordeaux: #3987e5; --r-burgundy: #d95926; --r-mosel: #199e70; --r-napa: #c98500;
+  --r-barossa: #d55181; --r-douro: #0ca30c; --r-okanagan: #9085e9; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121513; --surface: #1b1f1c; --ink: #eceeea; --ink-2: #b8beb9; --muted: #8b928d;
+  --line: #2d332f; --band: #262b27; --accent: #e07a9a; --accent-soft: #3a1f29;
+  --good: #3fbf3f; --warn: #f0b429; --serious: #ec835a; --crit: #ef6b6b;
+  --t0: #83405b; --t1: #a5536f; --t2: #c56c8d; --t3: #df90ab; --t4: #f4c0d2;
+  --t0f: #ffffff; --t1f: #ffffff; --t2f: #121513; --t3f: #121513; --t4f: #121513;
+  --series: #3987e5;
+  --r-bordeaux: #3987e5; --r-burgundy: #d95926; --r-mosel: #199e70; --r-napa: #c98500;
+  --r-barossa: #d55181; --r-douro: #0ca30c; --r-okanagan: #9085e9; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--body); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 22px; }
+main { display: grid; gap: 22px; min-width: 0; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+p { margin: 0; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.eyebrow { font: 500 11.5px/1.2 var(--body); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+.sub { color: var(--ink-2); font-size: 14px; }
+.sub a, .panel p a { color: var(--accent); }
+
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
+header h1 { font-size: clamp(26px, 4vw, 34px); font-weight: 700; }
+header h1 span { color: var(--accent); }
+header p { color: var(--ink-2); max-width: 58ch; margin-top: 2px; }
+.stamp { color: var(--muted); font-size: 12.5px; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line); }
+.tabs a { font: 600 14.5px var(--body); color: var(--ink-2); text-decoration: none; padding: 10px 14px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+.tabs a small { display: block; font: 400 12px var(--body); color: var(--muted); }
+a:focus-visible, select:focus-visible, .chart:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px; display: grid; gap: 16px; align-content: start; min-width: 0; }
+.panel h2 { font-size: 19px; font-weight: 700; }
+.grid2 { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 22px; }
+@media (max-width: 820px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12.5px; color: var(--ink-2); align-items: center; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 14px; height: 8px; border-radius: 4px; background: var(--c); opacity: 0.45; display: inline-block; }
+.tk { width: 2px; height: 12px; background: var(--ink-2); display: inline-block; }
+
+/* ---------- vintage chart ---------- */
+/* Grid children default to min-width:auto and would stretch to the wide year table. */
+main > *, #view, .panel > * { min-width: 0; }
+.vc-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table.vc { border-collapse: separate; border-spacing: 2px; font-variant-numeric: tabular-nums; }
+.vc th { font: 500 11.5px var(--mono); color: var(--muted); padding: 4px 0; text-align: center; }
+.vc th.rh { position: sticky; left: 0; z-index: 1; background: var(--surface); text-align: left; padding: 0 10px 0 8px; white-space: nowrap; font: 600 13.5px var(--body); color: var(--ink); }
+.vc th.rh i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); margin-right: 7px; }
+.vc th.rh a { color: inherit; text-decoration: none; }
+.vc th.rh a:hover { text-decoration: underline; }
+.vc td { padding: 0; }
+.vc td a { display: grid; place-items: center; width: 34px; height: 30px; border-radius: 5px; font: 500 12.5px var(--mono); text-decoration: none; }
+.vc td a[href]:hover, .vc td a[href]:focus-visible { box-shadow: 0 0 0 2px var(--ink); outline: none; }
+.cell-t0 { background: var(--t0); color: var(--t0f); } .cell-t1 { background: var(--t1); color: var(--t1f); }
+.cell-t2 { background: var(--t2); color: var(--t2f); } .cell-t3 { background: var(--t3); color: var(--t3f); }
+.cell-t4 { background: var(--t4); color: var(--t4f); }
+.vc td a.fc { outline: 2px dashed var(--ink-2); outline-offset: -2px; font-style: italic; }
+.vc td a.lowc { background: var(--band); color: var(--ink-2); }
+.vc td a.none { background: transparent; color: var(--muted); }
+.vc td a.ok { background: var(--band); color: var(--ink); font-size: 13px; }
+.vc td a, .strip .yr { position: relative; }
+.smk::after { content: ""; position: absolute; top: 2px; right: 2px; width: 0; height: 0; border-top: 7px solid var(--warn); border-left: 7px solid transparent; border-top-right-radius: 3px; }
+.alert.smoke { background: color-mix(in srgb, var(--warn) 12%, var(--surface)); }
+.alert.smoke b { color: var(--ink); }
+.vc td a.ok.frz { background: color-mix(in srgb, var(--crit) 18%, var(--surface)); color: var(--crit); font-weight: 700; }
+.vc tr.sep th { padding: 12px 8px 2px; text-align: left; font: 500 11.5px var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); position: sticky; left: 0; white-space: nowrap; }
+.tiers { display: flex; flex-wrap: wrap; gap: 6px; }
+.tiers span { font-size: 12.5px; padding: 3px 9px; border-radius: 5px; }
+.tips { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+.tips div { display: grid; gap: 4px; font-size: 14px; color: var(--ink-2); align-content: start; }
+.tips b { color: var(--ink); font-family: var(--display); font-size: 15.5px; }
+
+.vc th.rh small { font-weight: 400; color: var(--muted); margin-left: 4px; }
+.vc tr.grp th { position: sticky; left: 0; background: var(--surface); text-align: left; padding: 12px 8px 2px; font: 600 11.5px var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.search { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.search input { font: 15px var(--body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; width: min(340px, 100%); }
+.search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.region-select select { font: 600 15px var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; max-width: 100%; }
+.tier-head { font: 600 11.5px var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); padding: 14px 0 2px; }
+.un-row { display: grid; grid-template-columns: minmax(150px, 1.3fr) minmax(130px, 1fr) minmax(0, 2fr); gap: 12px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.un-row a { font-weight: 600; color: var(--ink); text-decoration: none; }
+.un-row a:hover { text-decoration: underline; }
+.un-row small { color: var(--muted); display: block; font-size: 12.5px; }
+@media (max-width: 640px) { .un-row { grid-template-columns: minmax(0, 1fr) auto; } .un-row .why { grid-column: 1 / -1; } }
+
+/* ---------- early read ---------- */
+.er-head { display: grid; gap: 6px; }
+.er-head h2 { font-size: clamp(22px, 3vw, 28px); }
+.timeline { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 640px) { .timeline { grid-template-columns: minmax(0, 1fr); } }
+.timeline div { border-top: 3px solid var(--line); padding-top: 8px; font-size: 13.5px; color: var(--ink-2); display: grid; gap: 2px; align-content: start; }
+.timeline div.now { border-top-color: var(--accent); }
+.timeline b { color: var(--ink); }
+.rank-row { display: grid; grid-template-columns: 24px minmax(130px, 1.1fr) minmax(160px, 2fr) 76px minmax(150px, 1.4fr); gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.rank-row:first-child { border-top: 0; }
+.rank-row .n { font: 600 14px var(--mono); color: var(--muted); }
+.rank-row .nm { display: grid; gap: 4px; }
+.rank-row .nm a { font-weight: 600; color: var(--ink); text-decoration: none; display: inline-flex; gap: 8px; align-items: center; }
+.rank-row .nm a:hover { text-decoration: underline; }
+.rank-row .nm i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.rank-row .sc { font: 700 24px/1.1 var(--display); text-align: right; }
+.rank-row .sc small { display: block; font: 400 11.5px var(--mono); color: var(--muted); }
+.rank-row .notes { display: flex; flex-wrap: wrap; gap: 5px; }
+@media (max-width: 760px) {
+  .rank-row { grid-template-columns: 20px minmax(0, 1fr) 66px; }
+  .rank-row .bar, .rank-row .notes { grid-column: 2 / -1; }
+}
+.flag { font: 600 11.5px var(--body); padding: 2px 8px; border-radius: 999px; background: var(--band); color: var(--ink-2); white-space: nowrap; }
+.flag.hi { background: var(--accent-soft); color: var(--accent); }
+.flag.cold { background: color-mix(in srgb, var(--crit) 14%, var(--surface)); color: var(--crit); }
+.limits { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.limits div { font-size: 14px; color: var(--ink-2); display: grid; gap: 3px; align-content: start; }
+.limits b { color: var(--ink); }
+
+/* ---------- shared bars, chips ---------- */
+.scale { position: relative; height: 46px; }
+.scale.thin { height: 30px; }
+.scale .track { position: absolute; left: 0; right: 0; top: 18px; height: 6px; border-radius: 3px; background: var(--band); }
+.scale.thin .track { top: 12px; }
+.scale .rng { position: absolute; top: 15px; height: 12px; border-radius: 6px; background: var(--c); opacity: 0.35; }
+.scale.thin .rng { top: 9px; }
+.scale .med { position: absolute; top: 11px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--c); border: 3px solid var(--surface); }
+.scale.thin .med { top: 5px; }
+.scale .avg { position: absolute; top: 8px; width: 2px; height: 26px; background: var(--ink-2); }
+.scale.thin .avg { top: 3px; height: 24px; }
+.scale .crit { position: absolute; top: 25px; height: 4px; background: var(--ink); }
+.scale .ticks { position: absolute; left: 0; right: 0; top: 32px; display: flex; justify-content: space-between; font: 11.5px var(--mono); color: var(--muted); }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 8px; font-weight: 500; font-size: 13.5px; width: fit-content;
+  background: color-mix(in srgb, var(--s) 12%, var(--surface)); color: var(--ink); border: 1px solid color-mix(in srgb, var(--s) 45%, transparent); }
+.chip.sm { padding: 2px 8px; font-size: 12px; gap: 5px; border-radius: 6px; }
+.chip svg { flex: none; color: var(--s); }
+.trust { display: grid; gap: 6px; }
+.trust p { color: var(--ink-2); font-size: 13.5px; }
+.alert { border-radius: 10px; padding: 12px 14px; background: color-mix(in srgb, var(--crit) 10%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--crit) 40%, transparent); font-size: 14px; display: grid; gap: 4px; }
+.alert b { color: var(--crit); }
+
+/* ---------- region guide ---------- */
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pills a { font: 500 14px var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); text-decoration: none;
+  border-radius: 999px; padding: 7px 14px 7px 11px; display: inline-flex; align-items: center; gap: 8px; }
+.pills a:hover { border-color: var(--muted); }
+.pills a[aria-current="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.pills .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.region-name { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.region-name i { width: 12px; height: 12px; border-radius: 3px; background: var(--c); }
+.picker { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: 13.5px; color: var(--ink-2); }
+.picker select { font: 500 14px var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; }
+.headline { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.big { font: 700 clamp(52px, 8vw, 76px)/0.9 var(--display); letter-spacing: -0.03em; }
+.big small { font-size: 0.32em; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-left: 4px; }
+.big.word { font-size: clamp(30px, 4.6vw, 42px); line-height: 1.05; }
+.range { color: var(--ink-2); }
+.range b { color: var(--ink); font-weight: 600; }
+.tierlabel { font: 600 13px var(--body); padding: 3px 9px; border-radius: 5px; width: fit-content; }
+.others { border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 6px; font-size: 14px; }
+.others div { display: flex; justify-content: space-between; gap: 12px; }
+.drivers { display: grid; gap: 18px; }
+.drv { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: baseline; }
+.drv .name { font-weight: 600; }
+.drv .val { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.drv .why { grid-column: 1 / -1; font-size: 13px; color: var(--ink-2); }
+.bullet { grid-column: 1 / -1; position: relative; height: 22px; }
+.bullet .ax { position: absolute; left: 0; right: 0; top: 10px; height: 2px; background: var(--line); }
+.bullet .nr { position: absolute; top: 4px; height: 14px; border-radius: 3px; background: var(--band); border: 1px solid var(--line); }
+.bullet .md { position: absolute; top: 2px; width: 2px; height: 18px; background: var(--muted); }
+.bullet .me { position: absolute; top: 3px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--c); border: 3px solid var(--surface); }
+.chart-wrap { position: relative; }
+.chart { width: 100%; display: block; cursor: pointer; }
+.chart text { font: 11.5px var(--mono); fill: var(--muted); }
+.signin { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.signin input { font: 14px var(--body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; width: min(220px, 100%); }
+.signin button, .linkbtn { font: 600 13.5px var(--body); color: var(--accent); background: none; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.linkbtn { border: 0; padding: 0; text-decoration: underline; }
+/* ---------- vintage envelope ---------- */
+.env-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 22px; align-items: start; }
+@media (max-width: 820px) { .env-grid { grid-template-columns: minmax(0, 1fr); } }
+.env-wrap { position: relative; }
+.chart text.lbl { font: 500 11.5px var(--mono); fill: var(--ink-2); }
+.chart text.sel { font: 700 13px var(--mono); fill: var(--ink); }
+.chart text.axt { font: 12px var(--body); fill: var(--ink-2); }
+.verdict { display: grid; gap: 6px; padding: 12px 14px; border-radius: 10px; background: var(--band); }
+.verdict b { font-family: var(--display); font-size: 17px; }
+.verdict.out { background: color-mix(in srgb, var(--serious) 14%, var(--surface)); }
+.verdict.out b { color: var(--serious); }
+.verdict.beyond { background: transparent; border: 1.5px dashed var(--ink-2); }
+.grapes { display: grid; gap: 8px; font-size: 14px; }
+.grapes div { display: grid; gap: 4px; }
+.grapes .k { font: 600 11.5px var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.grapes .vs { display: flex; flex-wrap: wrap; gap: 5px; }
+.grapes .vs span { font-size: 12.5px; padding: 2px 9px; border-radius: 999px; background: var(--band); color: var(--ink-2); }
+.grapes .vs.best span { background: color-mix(in srgb, var(--series) 18%, var(--surface)); color: var(--ink); font-weight: 600; }
+.tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12.5px; line-height: 1.4;
+  padding: 7px 10px; border-radius: 8px; white-space: nowrap; transform: translate(-50%, calc(-100% - 10px)); z-index: 5; }
+
+footer { color: var(--muted); font-size: 12.5px; display: grid; gap: 6px; max-width: 84ch; }
+.err { color: var(--crit); }
+
+/* ---------- scan a label ---------- */
+.scan-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 22px; align-items: start; }
+@media (max-width: 820px) { .scan-grid { grid-template-columns: minmax(0, 1fr); } }
+.drop { display: grid; place-items: center; gap: 4px; text-align: center; padding: 34px 18px; border: 2px dashed var(--line); border-radius: 12px;
+  background: var(--bg); cursor: pointer; color: var(--ink-2); font-size: 13.5px; }
+.drop b { font: 700 17px var(--display); color: var(--accent); }
+.drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+.drop:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.drop.busy { pointer-events: none; opacity: .6; }
+.privacy { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--ink-2); }
+.privacy svg { flex: none; margin-top: 2px; color: var(--good); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; counter-reset: s; }
+.steps li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 13.5px; color: var(--muted); counter-increment: s; }
+.steps li::before { content: counter(s); display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--line); font: 600 11px var(--mono); }
+.steps li.active { color: var(--ink); } .steps li.active::before { border-color: var(--accent); color: var(--accent); }
+.steps li.done { color: var(--ink-2); } .steps li.done::before { content: "✓"; background: var(--good); border-color: var(--good); color: var(--surface); }
+.steps li.fail { color: var(--crit); } .steps li.fail::before { content: "!"; border-color: var(--crit); }
+.steps .pct { font: 12px var(--mono); }
+.form-row > .field:first-child { flex: 1 1 220px; }
+.field select { width: 100%; }
+.form-row { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
+.field { display: grid; gap: 4px; font: 500 12px var(--body); color: var(--muted); letter-spacing: .04em; text-transform: uppercase; min-width: 0; }
+.field select, .field input { font: 600 15px var(--body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; max-width: 100%; text-transform: none; letter-spacing: 0; }
+.field input { width: 7.5em; font-family: var(--mono); }
+.field select:focus-visible, .field input:focus-visible, .cand:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cands { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--ink-2); }
+.cand { font: 500 13px var(--body); color: var(--ink-2); background: var(--band); border: 1px solid transparent; border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+.cand[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.evidence { font-size: 13px; color: var(--ink-2); }
+.evidence code { font: 12.5px var(--mono); background: var(--band); padding: 1px 6px; border-radius: 4px; }
+.badge { font: 600 11px var(--body); letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--band); color: var(--ink-2); }
+.prog { display: grid; gap: 14px; }
+.btn { display: inline-flex; width: fit-content; align-items: center; gap: 6px; font: 600 14px var(--body); color: var(--surface); background: var(--accent); border-radius: 8px; padding: 8px 14px; text-decoration: none; border: 0; cursor: pointer; }
+.note { font-size: 14px; color: var(--ink-2); padding: 10px 12px; border-radius: 8px; background: var(--accent-soft); }
+.note b { color: var(--ink); }
+.strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 4px; }
+.strip .yr { display: grid; gap: 1px; place-items: center; padding: 5px 2px; border: 0; border-radius: 6px; font: 600 14px var(--mono); cursor: pointer; }
+.strip .yr small { font: 500 10.5px var(--mono); opacity: .8; }
+.strip .yr.fc { outline: 2px dashed var(--ink-2); outline-offset: -2px; font-style: italic; }
+.strip .yr.lowc { background: var(--band); color: var(--ink-2); }
+.strip .yr.ok { background: var(--band); color: var(--ink); }
+.strip .yr.frz { background: color-mix(in srgb, var(--crit) 18%, var(--surface)); color: var(--crit); }
+.strip .yr[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
+.strip .yr:hover { box-shadow: 0 0 0 2px var(--ink); }
+.btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+@media (prefers-reduced-motion: no-preference) { .scale .rng, .scale .med, .bullet .me { transition: left .35s ease, width .35s ease; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Vintage <span>Outlook</span></h1>
+      <p>How good is each wine year? Critics' scores where they exist, and weather-based forecasts where they don't yet.</p>
+    </div>
+    <div class="stamp" id="stamp"></div>
+  </header>
+  <nav class="tabs" aria-label="Views">
+    <a href="#chart" id="tab-chart">Vintage chart<small>For buyers</small></a>
+    <a href="#early-read" id="tab-early"><span>Early read</span><small>Newest harvest, for collectors</small></a>
+    <a href="#bordeaux" id="tab-region">Region guides<small>Why each year turned out as it did</small></a>
+    <a href="#scan" id="tab-scan">Scan a label<small>Photo of a bottle → how its year rated</small></a>
+  </nav>
+  <main id="view" aria-live="polite"></main>
+  <footer id="footer"></footer>
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script src="scan.js?v=15"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const ICON = {
+  good: '<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.5" fill="currentColor"/><path d="M4 7.2l2 2 4-4.4" stroke="#fff" stroke-width="1.8" fill="none"/></svg>',
+  warn: '<svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1l6.5 12H.5z" fill="currentColor"/><rect x="6.2" y="5" width="1.6" height="4" fill="#fff"/><rect x="6.2" y="10" width="1.6" height="1.6" fill="#fff"/></svg>',
+  bad: '<svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6.5" fill="currentColor"/><path d="M4.5 4.5l5 5M9.5 4.5l-5 5" stroke="#fff" stroke-width="1.8"/></svg>',
+  none: '<svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2.5 2"/></svg>',
+};
+const fmt = (v, d = 0) => (v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+const signed = (v, d = 1) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+const FREEZE = -22;
+// Heavy wildfire activity near the region at ripening/harvest (from satellite records, 2001+).
+const SMOKE = (id, y) => !!(D.smoke && D.smoke[id] && D.smoke[id].includes(y));
+const SMOKE_TIP = "Heavy wildfire activity nearby at harvest: smoke risk";
+const smokeAlert = (id, y) => SMOKE(id, y) ? `<div class="alert smoke"><b>Wildfire smoke risk</b><span>Satellites recorded heavy wildfire activity near ${(CAT[id] || R[id]).label} during the ${y} ripening and harvest. Smoke can taint grapes even when the weather was ideal. This outlook only sees weather, so it can't account for that. Whether a wine was affected depends on wind, timing and the winery.</span></div>` : "";
+const TIERS = [[95, "Exceptional"], [92, "Excellent"], [89, "Very good"], [85, "Good"], [-Infinity, "Below par"]];
+const tierOf = (s) => { const i = TIERS.findIndex(([min]) => s >= min); return { t: 4 - i, label: TIERS[i][1] }; };
+// Weather-only regions: an estimated score (04c part 3), else fall back to the word outlook.
+const hasEst = (o) => o && o.est_q50 != null;
+const est = (o) => Math.round(o.est_q50);
+const estRange = (o) => `${Math.round(o.est_q10)}–${Math.round(o.est_q90)}`;
+function estNote(label) {
+  const t = D.weather_only_test;
+  return `No critics score ${label}, so this number comes from the weather alone: a typical critic-scored region's average, moved up or down by how this season compared with ${label}'s normal.${t ? ` Tested on ${t.charts} scored charts it never saw, it missed the critics by about ${t.mae_weather.toFixed(1)} points on average (${t.mae_no_weather.toFixed(1)} without the weather).` : ""} Treat it as a rough guide.`;
+}
+const okWord = (z) => z >= 0.5 ? ["Better than usual", "▲"] : z <= -0.5 ? ["Weaker than usual", "▼"] : ["About usual", "●"];
+let D, R = {}, CAT = {}, NEWEST, FILTER = "";
+const U = (id) => (D.unrated && D.unrated[id]) || [];
+const nScored = () => D.regions.filter((r) => r.rated).length;
+const nRated = () => Object.values(D.history).reduce((a, h) => a + h.length, 0);
+function byCountry(list) { const m = new Map(); list.forEach((r) => { if (!m.has(r.country)) m.set(r.country, []); m.get(r.country).push(r); }); return [...m.entries()]; }
+const H = (id) => id.replace(/_/g, "-");  // link-safe id: artifact links allow only letters, digits and hyphens
+const nameOf = (r) => r.style && r.style !== "All" && !r.label.includes(r.style) ? `${r.label} · ${r.style}` : r.label;
+
+/* ---------- shared helpers ---------- */
+function trust(r) {
+  if (r.skill_r2 == null) return { s: "none", c: "var(--muted)", t: "Untested", long: "Untested: no published scores yet",
+    d: `This outlook borrows patterns learned in the ${nScored()} critic-scored charts. It has never been checked against scores for ${r.label}.` };
+  const pct = Math.round(Math.max(r.skill_r2, 0) * 100);
+  if (r.skill_r2 >= 0.3) return { s: "good", c: "var(--good)", t: "Reliable", long: "Weather tracks scores well here",
+    d: `Tested on past vintages, weather explained ${pct}% of the year-to-year swing in ${r.label} scores (typical miss ${r.skill_mae.toFixed(1)} points).` };
+  if (r.skill_r2 >= 0) return { s: "warn", c: "var(--warn)", t: "Rough guide", long: "Weak track record",
+    d: `Weather explained only ${pct}% of the swing in ${r.label} scores. Treat forecasts as a rough guide (typical miss ${r.skill_mae.toFixed(1)} points).` };
+  return { s: "bad", c: "var(--serious)", t: "Low confidence", long: "Weather hasn't predicted scores here",
+    d: `With ${r.n_rated} scored vintages, almost all between 84 and 99, forecasts did no better than the region's average. A forecast here is mostly that average plus the recent trend.` };
+}
+const chip = (tr, small) => `<span class="chip${small ? " sm" : ""}" style="--s:${tr.c}">${ICON[tr.s]}${small ? tr.t : tr.long}</span>`;
+function recentAvg(id) { const last = R[id].last_rated, xs = D.history[id].filter((x) => x.vintage > last - 10); return xs.reduce((a, x) => a + x.score, 0) / xs.length; }
+function anomalies(id, vintage) {
+  const w = D.weather[id].find((x) => x.vintage === vintage), n = D.normals[id], out = [];
+  if (!w) return out;
+  if (w.harvest_rain > n.harvest_rain.p90) out.push(["Wet harvest", "hi"]);
+  else if (w.harvest_rain < n.harvest_rain.p10) out.push(["Dry harvest", ""]);
+  if (w.gdd > n.gdd.p90) out.push(["Hot season", "hi"]); else if (w.gdd < n.gdd.p10) out.push(["Cool season", "hi"]);
+  if (w.heat_days > n.heat_days.p90 && w.heat_days >= 3) out.push([`${w.heat_days} days over 35 °C`, "hi"]);
+  if (w.winter_min_tmin <= FREEZE) out.push([`Winter freeze ${fmt(w.winter_min_tmin, 0)} °C`, "cold"]);
+  if (SMOKE(id, vintage)) out.push(["Wildfire smoke risk", "hi"]);
+  return out;
+}
+const flags = (list) => list.length ? list.map(([t, c]) => `<span class="flag ${c}">${t}</span>`).join("") : '<span class="flag">Weather near normal</span>';
+function scaleBar(lo, hi, q10, q50, q90, avg, color, opts = {}) {
+  const x = (v) => `${((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * 100}%`;
+  const ticks = opts.ticks || (() => { const t = []; for (let v = lo; v <= hi; v += 5) t.push(v); return t; })();
+  return `<div class="scale${opts.thin ? " thin" : ""}" style="--c:${color}" aria-hidden="true"><div class="track"></div>
+    <div class="rng" style="left:${x(q10)};width:calc(${x(q90)} - ${x(q10)})"></div>
+    ${opts.crit ? `<div class="crit" style="left:${x(opts.crit[0])};width:calc(${x(opts.crit[1])} - ${x(opts.crit[0])})"></div>` : ""}
+    ${avg != null ? `<div class="avg" style="left:${x(avg)}"></div>` : ""}
+    <div class="med" style="left:${x(q50)}"></div>
+    ${opts.thin ? "" : `<div class="ticks">${ticks.map((t) => `<span>${t}</span>`).join("")}</div>`}</div>`;
+}
+
+/* ---------- view 1: vintage chart (buyers) ---------- */
+function viewChart() {
+  const nU = D.regions.length - nScored();
+  $("view").innerHTML = `
+  <section class="panel">
+    <div style="display:grid;gap:6px"><h2>How good was each year?</h2>
+      <p class="sub">${nScored()} critic-scored charts and ${nU} regions with a weather outlook only. Darker means better. Numbers are critics' scores out of 100; dashed cells are our forecasts for years critics haven't scored yet. Tap any year to see why it turned out that way.</p></div>
+    <div class="search"><input id="q" type="search" placeholder="Search a region, country or grape" aria-label="Search regions" value="${FILTER.replace(/"/g, "&quot;")}"><span class="sub" id="qcount"></span></div>
+    <div class="tiers">${TIERS.map(([min, l], i) => `<span class="cell-t${4 - i}">${l}${min > 0 ? ` ${min}+` : ""}</span>`).join("")}
+      <span style="outline:2px dashed var(--ink-2);outline-offset:-2px;font-style:italic">Forecast</span>
+      <span style="background:var(--band);color:var(--ink-2)">Low-confidence forecast</span></div>
+    <div id="grid"></div>
+    <div class="legend"><span>Regions without a critic chart show a weather estimate (grey, dashed); red tint: winter freeze, crop damage likely</span><span><i class="smk" style="position:relative;display:inline-block;width:14px;height:12px;background:var(--band);border-radius:3px;vertical-align:-1px"></i> Corner mark: heavy wildfire activity nearby at harvest, a smoke risk the forecasts can't see (records from 2001)</span></div>
+  </section>
+  <section class="panel">
+    <h2>Using a vintage chart in the shop</h2>
+    <div class="tips">
+      <div><b>Vintage matters most at the edges.</b>In cool or rainy places like Burgundy, Bordeaux, Champagne and the Mosel, the weather swings quality a lot. In sunny Napa, Barossa or Mendoza, most years are good.</div>
+      <div><b>The producer still matters more.</b>A top producer in an average year often beats a weak one in a great year. Use the chart to choose between years from the same winery.</div>
+      <div><b>Forecasts are a best guess.</b>Dashed cells come from the weather alone. Grey ones are regions where the weather hasn't predicted critics' scores well, so lean on the region's usual quality.</div>
+    </div>
+  </section>`;
+  $("q").addEventListener("input", (e) => { FILTER = e.target.value; renderGrid(); });
+  renderGrid();
+}
+function renderGrid() {
+  const years = []; for (let y = NEWEST; y >= 1990; y--) years.push(y);
+  const q = FILTER.trim().toLowerCase();
+  const match = (r) => !q || `${r.label} ${r.country} ${r.style}`.toLowerCase().includes(q);
+  const scored = D.regions.filter((r) => r.rated && match(r)), unscored = D.regions.filter((r) => !r.rated && match(r));
+  const cell = (r, y) => {
+    const h = D.history[r.id].find((x) => x.vintage === y);
+    const f = (D.forecasts[r.id] || []).find((x) => x.vintage === y);
+    const nm = nameOf(r);
+    if (h) { const T = tierOf(h.score);
+      const sm = SMOKE(r.id, y);
+      return `<a href="#${H(r.id)}-${y}" class="cell-t${T.t}${sm ? " smk" : ""}" aria-label="${nm} ${y}: critics ${h.score}, ${T.label}${sm ? ", wildfire smoke risk" : ""}" data-tip="<b>${nm} ${y}</b><br>Critics: ${h.score} · ${T.label}${sm ? `<br>${SMOKE_TIP}` : ""}">${h.score}</a>`; }
+    if (f) { const T = tierOf(f.q50), low = r.skill_r2 < 0, sm = SMOKE(r.id, y);
+      return `<a href="#${H(r.id)}-${y}" class="fc ${low ? "lowc" : "cell-t" + T.t}${sm ? " smk" : ""}" aria-label="${nm} ${y}: forecast ${Math.round(f.q50)}${low ? ", low confidence" : ""}${sm ? ", wildfire smoke risk" : ""}" data-tip="<b>${nm} ${y}</b> · not yet scored<br>Forecast ${Math.round(f.q50)} (likely ${Math.round(f.q10)}–${Math.round(f.q90)})${low ? "<br>Low confidence for this chart" : ""}${sm ? `<br>${SMOKE_TIP}` : ""}">${Math.round(f.q50)}</a>`; }
+    return `<a class="none" aria-hidden="true">·</a>`;
+  };
+  const uCell = (r, y) => { const o = U(r.id).find((x) => x.vintage === y); if (!o) return '<a class="none" aria-hidden="true">·</a>';
+    const [w, sym] = okWord(o.z_q50), frz = o.winter_min_tmin <= FREEZE, sm = SMOKE(r.id, y);
+    const e = hasEst(o);
+    return `<a href="#${H(r.id)}-${y}" class="${e ? "fc lowc" : "ok"}${frz ? " frz" : ""}${sm ? " smk" : ""}" aria-label="${r.label} ${y}: ${e ? `weather estimate ${est(o)}, ` : ""}${w}${frz ? ", winter freeze" : ""}${sm ? ", wildfire smoke risk" : ""}" data-tip="<b>${r.label} ${y}</b> · no critic chart<br>${e ? `Weather estimate ${est(o)} (likely ${estRange(o)}) · ` : ""}${w}${frz ? `<br>Winter freeze ${fmt(o.winter_min_tmin, 0)} °C: crop damage likely` : ""}${sm ? `<br>${SMOKE_TIP}` : ""}">${e ? est(o) : frz ? "✱" : sym}</a>`; };
+  const head = (r) => `<th class="rh" scope="row"><a href="#${H(r.id)}">${r.label}${r.style && r.style !== "All" && !r.label.includes(r.style) ? `<small>${r.style}</small>` : ""}</a></th>`;
+  const block = (list, fn) => byCountry(list).map(([c, rs]) => `<tr class="grp"><th colspan="8">${c}</th></tr>` + rs.map((r) => `<tr>${head(r)}${years.map((y) => `<td>${fn(r, y)}</td>`).join("")}</tr>`).join("")).join("");
+  $("qcount").textContent = q ? `${scored.length + unscored.length} of ${D.regions.length} regions` : "";
+  $("grid").innerHTML = scored.length + unscored.length === 0 ? `<p class="sub">No region matches “${FILTER}”. Try a country (Italy), a grape (Pinot Noir) or a region (Rioja).</p>` :
+    `<div class="vc-scroll"><table class="vc">
+      <thead><tr><th class="rh"></th>${years.map((y) => `<th scope="col">${String(y).slice(2)}</th>`).join("")}</tr></thead>
+      <tbody>${block(scored, cell)}
+      ${unscored.length ? `<tr class="sep"><th colspan="10">No critic chart · weather estimate only</th></tr>${block(unscored, uCell)}` : ""}
+      </tbody></table></div>`;
+  bindTips($("grid"));
+}
+
+/* ---------- view 2: early read (collectors / investors) ---------- */
+function viewEarly() {
+  const y = NEWEST;
+  const rows = D.regions.filter((r) => r.rated).map((r) => ({ r, f: (D.forecasts[r.id] || []).find((x) => x.vintage === y), avg: recentAvg(r.id) }))
+    .filter((x) => x.f)
+    // Most trustworthy regions first, then best forecast within each confidence level.
+    .sort((a, b) => (CONF[trust(a.r).s] - CONF[trust(b.r).s]) || (b.f.q50 - a.f.q50));
+  const unrated = D.regions.filter((r) => !r.rated).map((r) => ({ r, o: U(r.id).find((x) => x.vintage === y) })).filter((x) => x.o)
+    .sort((a, b) => (a.r.id === "okanagan" ? -1 : b.r.id === "okanagan" ? 1 : (b.o.est_q50 ?? b.o.z_q50) - (a.o.est_q50 ?? a.o.z_q50)));
+  $("view").innerHTML = `
+  <section class="panel">
+    <div class="er-head"><div class="eyebrow">Early read · ${y} vintage</div>
+      <h2>The ${y} harvest is in. Here's what the weather says, before the critics do.</h2>
+      <p class="sub">Forecasts use the full growing season's weather and a model tested on ${nRated()} past vintages across ${nScored()} critic charts. Treat them as one early, independent signal, not a verdict.</p></div>
+    <div class="timeline">
+      <div class="now"><b>Now: weather-based forecast</b>Northern harvests ended Sept–Oct ${y}. Southern Hemisphere regions picked Feb–Apr ${y}.</div>
+      <div><b>Months later: first critic scores</b>Barrel tastings give early score ranges. Bordeaux's en primeur tastings are each spring.</div>
+      <div><b>2–4 years: final scores</b>Critics re-taste after bottling. Those final scores are what the model learned to predict.</div>
+    </div>
+  </section>
+  <section class="panel">
+    <div style="display:grid;gap:4px"><h2>${y} forecasts, most reliable regions first</h2>
+      <p class="sub">Bar: likely range (8 in 10 chance). Dot: best guess. Tick: the region's average over its last 10 scored years.</p></div>
+    <div>${rows.map(({ r, f, avg }, i) => { const d = f.q50 - avg, tr = trust(r), prev = i ? trust(rows[i - 1].r).s : null;
+      return `${tr.s !== prev ? `<div class="tier-head">${{ good: "Reliable: weather has tracked critics' scores well", warn: "Rough guide", bad: "Low confidence: weather hasn't predicted scores for these" }[tr.s]}</div>` : ""}<div class="rank-row" style="--c:var(--series)">
+        <span class="n">${i + 1}</span>
+        <span class="nm"><a href="#${H(r.id)}-${y}"><i></i>${nameOf(r)}</a><small class="sub">${r.country}</small></span>
+        <span class="bar">${scaleBar(85, 100, f.q10, f.q50, f.q90, avg, `var(--series)`, { thin: true })}</span>
+        <span class="sc">${Math.round(f.q50)}<small>${signed(d, 1)} vs avg</small></span>
+        <span class="notes">${flags(anomalies(r.id, y))}</span></div>`; }).join("")}</div>
+    <div class="legend"><span>Bars run from 85 to 100</span><span><i class="sw" style="--c:var(--muted)"></i>Likely range</span><span><i class="tk"></i>Recent average</span></div>
+  </section>
+  ${unrated.length ? `<section class="panel">
+    <div style="display:grid;gap:4px"><h2>Regions without a critic chart</h2>
+      <p class="sub">Estimated ${y} scores from the weather alone, using patterns learned from the scored charts. No critic has scored these, so treat them as rough guides.</p></div>
+    <div>${unrated.map(({ r, o }) => { const frz = o.winter_min_tmin <= FREEZE;
+      return `<div class="un-row"><span><a href="#${H(r.id)}-${y}">${r.label}</a><small>${r.country}</small></span>
+        <span>${hasEst(o) ? `<b>${est(o)}</b> <small class="sub">likely ${estRange(o)} · ${okWord(o.z_q50)[0].toLowerCase()}</small>` : `<b>${okWord(o.z_q50)[0]}</b>`}</span>
+        <span class="why sub">${frz ? `<span style="color:var(--crit)">Winter freeze ${fmt(o.winter_min_tmin, 0)} °C: expect a short crop. The outlook can't account for it.</span>` : `Coldest winter night ${fmt(o.winter_min_tmin, 0)} °C. ${flags(anomalies(r.id, y).filter((a) => a[1] !== "cold"))}`}</span></div>`; }).join("")}</div>
+  </section>` : ""}
+  ${rehearsal()}
+  <section class="panel">
+    <h2>What this can and can't tell you</h2>
+    <div class="limits">
+      <div><b>It predicts critics' vintage scores, not prices.</b>Prices also depend on reputation, supply, currency and demand.</div>
+      <div><b>It rates whole regions, not wineries.</b>A great vintage lifts most producers, but not all of them equally.</div>
+      <div><b>Accuracy is coarse.</b>Even where it works best, a typical miss is several points. It can separate a poor year from a great one, not a 94 from a 97.</div>
+      <div><b>Recent years trend higher.</b>Scores have risen over time and the model includes that trend, so differences between regions say more than the absolute numbers.</div>
+    </div>
+    <p class="sub">This is an experiment in data analysis, not investment advice.</p>
+  </section>`;
+  bindTips($("view"));
+}
+
+/* Dress rehearsal: the model trained only on vintages up to 2014, then predicted 2015-2024. */
+const CONF = { good: 0, warn: 1, bad: 2, none: 3 };
+function rehearsal() {
+  const rs = D.rehearsal; if (!rs || !rs.length) return "";
+  const years = [...new Set(rs.map((x) => x.vintage))].sort((a, b) => a - b);
+  const miss = rs.reduce((a, x) => a + Math.abs(x.predicted - x.critics), 0) / rs.length;
+  const near = rs.filter((x) => Math.abs(x.predicted - x.critics) <= 3).length;
+  const order = D.regions.filter((r) => r.rated).sort((a, b) => CONF[trust(a).s] - CONF[trust(b).s]);
+  const cell = (x) => { if (!x) return '<td><a class="none" aria-hidden="true">·</a></td>';
+    const T = tierOf(x.critics), d = Math.round(x.predicted - x.critics), off = Math.abs(d) > 3;
+    return `<td><a class="cell-t${T.t}" data-tip="<b>${x.vintage}</b> · critics ${x.critics}<br>Predicted in 2015: ${Math.round(x.predicted)} (${d > 0 ? "+" : d < 0 ? "−" : "±"}${Math.abs(d)})" aria-label="${x.vintage}: critics ${x.critics}, predicted ${Math.round(x.predicted)}">${x.critics}</a>
+      <span class="mono" style="display:block;text-align:center;font-size:11.5px;color:${off ? "var(--accent)" : "var(--muted)"};font-weight:${off ? 600 : 400}">${Math.round(x.predicted)}</span></td>`; };
+  return `<section class="panel">
+    <div style="display:grid;gap:4px"><h2>Dress rehearsal: could it have called wines already on shelves?</h2>
+      <p class="sub">We trained the model only on vintages up to 2014, then asked it to predict 2015–2024, as if it were 2015. Top: critics' score. Below: what the model predicted. Misses over 3 points are highlighted.</p></div>
+    <div class="vc-scroll"><table class="vc">
+      <thead><tr><th class="rh"></th>${years.map((y) => `<th scope="col">${y}</th>`).join("")}</tr></thead>
+      <tbody>${order.map((r) => `<tr><th class="rh" scope="row">${nameOf(r)}</th>${years.map((y) => cell(rs.find((x) => x.region === r.id && x.vintage === y))).join("")}</tr>`).join("")}</tbody></table></div>
+    <p class="sub"><b style="color:var(--ink)">Result:</b> a typical miss of ${miss.toFixed(1)} points, with ${near} of ${rs.length} predictions within 3 points. It gets the general level right but plays it safe: it rarely predicts a 98 or an 84. Years spoiled by things weather data can't see, such as Napa's 2020 wildfire smoke, are missed entirely.</p>
+  </section>`;
+}
+
+/* ---------- view 3: region guide (enthusiasts) ---------- */
+const DRIVERS = [
+  { f: "harvest_rain", name: "Harvest rain", unit: "mm", d: 0, why: (r) => `${r.hemisphere === "S" ? "Feb–Mar" : "Aug–Sep"}. Less is usually better: in the data, each extra 10 mm cost about half a point.` },
+  { f: "gdd", name: "Season heat", unit: "°C·days", d: 0, why: () => "Warmth built up above 10 °C over the growing season. Extra heat helped most in the cooler regions." },
+  { f: "winter_min_tmin", name: "Coldest winter night", unit: "°C", d: 1, why: () => "Below about −22 °C, buds and vines can be killed." },
+  { f: "heat_days", name: "Days over 35 °C", unit: "days", d: 0, why: () => "Extreme heat can stall ripening or scorch fruit." },
+];
+function vintagesFor(r) {
+  if (!r.rated) return U(r.id).map((o) => o.vintage).filter((v) => v >= 1990).reverse();
+  return D.history[r.id].map((h) => h.vintage).concat((D.forecasts[r.id] || []).map((f) => f.vintage)).sort((a, b) => b - a);
+}
+function viewRegion(id, vintage) {
+  const r = R[id], vs = vintagesFor(r);
+  if (!vs.includes(vintage)) vintage = vs[0];
+  const tr = trust(r);
+  let card;
+  if (!r.rated) {
+    const o = U(r.id).find((x) => x.vintage === vintage), [w] = okWord(o.z_q50), frz = o.winter_min_tmin <= FREEZE;
+    const typical = hasEst(o) && o.z_q90 !== o.z_q10 ? o.est_q50 - o.z_q50 * (o.est_q90 - o.est_q10) / (o.z_q90 - o.z_q10) : null;
+    card = hasEst(o) ? `<div><div class="eyebrow">${vintage} vintage · weather estimate · no critic chart</div>
+        <div class="headline"><div class="big">${est(o)}<small>/100</small></div><div class="range">Likely <b>${estRange(o)}</b><br>${w.toLowerCase()} for ${r.label}</div></div></div>
+      ${scaleBar(80, 100, o.est_q10, o.est_q50, o.est_q90, typical, "var(--series)")}
+      <div class="legend" style="--c:var(--series)"><span><i class="sw"></i>Likely range</span><span><i class="tk"></i>A typical year here</span></div>
+      <p class="sub">${estNote(r.label)}</p>`
+    : `<div><div class="eyebrow">${vintage} vintage · weather outlook</div>
+        <div class="headline"><div class="big word">${w}</div></div>
+        <p class="range" style="margin-top:8px">On the weather alone, compared with a typical year in ${r.label}.</p></div>
+      ${scaleBar(-2, 2, o.z_q10, o.z_q50, o.z_q90, 0, "var(--series)", { ticks: ["Weaker", "", "Typical", "", "Better"] })}`;
+    card += `
+${frz ? `<div class="alert"><b>Freeze damage isn't in this outlook</b><span>The winter low of ${fmt(o.winter_min_tmin, 0)} °C was cold enough to kill buds. None of the scored regions ever gets that cold, so the model can't account for it.</span></div>` : ""}
+      <div class="trust">${chip(tr)}<p>${tr.d}</p></div>`;
+  } else {
+    const h = D.history[r.id].find((x) => x.vintage === vintage), f = (D.forecasts[r.id] || []).find((x) => x.vintage === vintage);
+    const avg = recentAvg(r.id);
+    if (h) { const T = tierOf(h.score), inside = h.score >= h.q10 && h.score <= h.q90;
+      card = `<div><div class="eyebrow">${vintage} vintage · scored by critics</div>
+          <div class="headline"><div class="big">${h.score}<small>/100</small></div><span class="tierlabel cell-t${T.t}">${T.label}</span></div></div>
+        ${scaleBar(Math.min(80, Math.floor(Math.min(h.q10, h.score) / 5) * 5), 100, h.q10, h.q50, h.q90, h.score, `var(--series)`)}
+        <div class="legend" style="--c:var(--series)"><span><i class="sw"></i>What the weather predicted, without seeing the score</span><span><i class="tk"></i>Critics' score</span></div>
+        <p class="sub">The weather pointed to about <b>${Math.round(h.q50)}</b> (likely ${Math.round(h.q10)}–${Math.round(h.q90)}). ${inside ? "The real score landed inside that range." : h.score > h.q90 ? "Critics liked it more than the weather suggested." : "Critics liked it less than the weather suggested."}</p>
+        <div class="trust">${chip(tr)}<p>${tr.d}</p></div>`;
+    } else {
+      const crit = f.prelim_low != null ? [f.prelim_low, f.prelim_high] : null;
+      card = `<div><div class="eyebrow">${vintage} vintage · not yet scored</div>
+          <div class="headline"><div class="big">${Math.round(f.q50)}<small>/100</small></div>
+          <div class="range">Likely <b>${Math.round(f.q10)}–${Math.round(f.q90)}</b><br>8 in 10 chance · recent average ${avg.toFixed(1)}</div></div></div>
+        ${scaleBar(80, 100, f.q10, f.q50, f.q90, avg, `var(--series)`, { crit })}
+        <div class="legend" style="--c:var(--series)"><span><i class="sw"></i>Likely range</span><span><i class="tk"></i>Average of last 10 scored years</span>${crit ? '<span><i style="width:14px;height:4px;background:var(--ink);display:inline-block"></i>Critics\' early range</span>' : ""}</div>
+        <div class="trust">${chip(tr)}<p>${tr.d}</p></div>
+        ${crit ? `<div class="others"><div><span>Critics' early (barrel) range</span><span class="mono">${crit[0]}–${crit[1]}</span></div></div>` : ""}`;
+    }
+  }
+  $("view").innerHTML = `
+  <label class="region-select" for="region">Region&nbsp; <select id="region">${byCountry(D.regions).map(([c, rs]) => `<optgroup label="${c}">${rs.map((x) => `<option value="${x.id}"${x.id === r.id ? " selected" : ""}>${nameOf(x)}${x.rated ? "" : " (weather only)"}</option>`).join("")}</optgroup>`).join("")}</select></label>
+  <div class="grid2">
+    <section class="panel" style="--c:var(--series)">
+      <div class="region-name"><i></i><h2>${nameOf(r)}</h2><span class="sub">${r.country}</span>
+        <label class="picker" for="year">Vintage <select id="year">${vs.map((v) => `<option value="${v}"${v === vintage ? " selected" : ""}>${v}</option>`).join("")}</select></label></div>
+      ${card}
+      ${smokeAlert(r.id, vintage)}
+    </section>
+    <section class="panel">
+      <div><h2>The ${vintage} season vs. normal</h2><p class="sub">${r.label}, compared with its 1991–2020 seasons.</p></div>
+      <div class="drivers">${drivers(r, vintage)}</div>
+      <div class="legend"><span style="--c:var(--series)"><i class="sw" style="opacity:1;width:10px;height:10px;border-radius:50%"></i>${vintage}</span>
+        <span><i class="sw" style="background:var(--band);opacity:1;border:1px solid var(--line)"></i>Normal range (8 in 10 seasons)</span><span><i class="tk" style="background:var(--muted)"></i>Median</span></div>
+    </section>
+  </div>
+  <section class="panel">
+    <div><h2 id="chart-title"></h2><p class="sub" id="chart-sub"></p></div>
+    <div class="chart-wrap" id="chart-wrap"><svg class="chart" id="chart" role="img" tabindex="0"></svg></div>
+    <div class="legend" id="chart-legend"></div>
+  </section>
+  ${envPanel(r, vintage)}`;
+  $("year").onchange = (e) => (location.hash = `${H(r.id)}-${e.target.value}`);
+  $("region").onchange = (e) => (location.hash = H(e.target.value));
+  renderChart(r, vintage);
+  renderEnvelope(r, vintage);
+}
+
+/* ---------- vintage envelope (05b_envelope.py) ----------
+   Like an aircraft's operating envelope: two axes (season warmth, harvest rain), a zone where
+   things usually go fine, and an edge beyond which years usually disappoint. The shape is
+   learned from all critic-scored charts at once, then centred on this region's own normal. */
+const E = () => D.envelope;
+const log2 = (v) => Math.log(v) / Math.LN2;
+function envPoint(id, y) {
+  const e = E(), p = e && e.points[id] && e.points[id].find((x) => x[0] === y), w = D.weather[id].find((x) => x.vintage === y);
+  if (!p || !w) return null;
+  const n = e.normals[id];
+  return { vintage: y, gst: p[1], z: p[2], wt: p[3], rain: w.harvest_rain, frz: w.winter_min_tmin <= FREEZE,
+    dT: p[1] - n.t0, dR: log2((w.harvest_rain + 5) / (n.r0 + 5)) };
+}
+function envVerdict(r, p) {
+  const e = E(), rg = e.rated_gst[r.id];
+  const why = [p.dT < -0.4 && "a cool season", p.dR > 0.4 && "a wet harvest", p.dT > 1.8 && "an unusually hot season"].filter(Boolean);
+  if (p.wt < e.min_weight || (rg && p.gst > rg[1] + 0.2))
+    return { cls: "beyond", head: "Beyond the tested envelope",
+      text: rg && p.gst > rg[1] ? `Hotter than any critic-scored ${r.label} year (warmest: ${rg[1].toFixed(1)} °C). There's no track record for a season like this, so treat any forecast with extra caution.`
+        : `Few vintages anywhere had weather like this, so the envelope can't say much.` };
+  if (p.z < e.edge) return { cls: "out", head: "Outside the envelope",
+    text: `${why.length ? `${why.join(" and ").replace(/^./, (c) => c.toUpperCase())} put` : "This weather put"} ${p.vintage} where years usually disappoint. In tests on charts it never saw, only ${Math.round(e.check.above_avg_outside * 100)}% of such vintages beat their region's average.` };
+  return { cls: "in", head: p.z >= 0.15 ? "Well inside the envelope" : "Inside the envelope",
+    text: `${p.frz ? "The growing season itself was fine (the winter freeze is a separate risk, below)." : "Nothing in the weather points to a weak year."} That isn't a promise of a great one: inside the envelope, ${Math.round(e.check.above_avg_inside * 100)}% of vintages beat their region's average. Outside it, only ${Math.round(e.check.above_avg_outside * 100)}% did.` };
+}
+function grapeFit(gst) {
+  const g = { best: [], ok: [], warm: [], cool: [] };
+  E().varieties.forEach((v) => { const s = Math.abs(gst - (v.lo + v.hi) / 2) / ((v.hi - v.lo) / 2);
+    (s <= 0.5 ? g.best : s <= 1 ? g.ok : gst > v.hi ? g.warm : g.cool).push(v.name); });
+  return g;
+}
+function envPanel(r, y) {
+  const p = E() && envPoint(r.id, y);
+  if (!p) return "";
+  const v = envVerdict(r, p), g = grapeFit(p.gst);
+  const row = (k, list, cls = "") => list.length ? `<div><span class="k">${k}</span><span class="vs ${cls}">${list.map((n) => `<span>${n}</span>`).join("")}</span></div>` : "";
+  return `<section class="panel">
+    <div style="display:grid;gap:4px"><h2>Where ${y} sits in the vintage envelope</h2>
+      <p class="sub">Like an aircraft's operating envelope: weather inside the clear zone usually goes fine; past the edge, years usually disappoint. The shape is learned from ${nRated().toLocaleString("en")} rated vintages in ${nScored()} charts and centred on ${r.label}'s 1991–2020 normal.</p></div>
+    <div class="env-grid">
+      <div class="env-wrap" id="env-wrap"><svg class="chart" id="env" role="img" tabindex="0"></svg>
+        <div class="legend" style="margin-top:8px"><span><i style="width:14px;height:2px;background:var(--ink);display:inline-block"></i>Envelope edge</span>
+          <span><i class="sw" style="--c:var(--serious);opacity:.6"></i>Years usually disappoint</span><span><i class="sw" style="--c:var(--series);opacity:.5"></i>Years usually fine</span>
+          <span><i style="width:10px;height:10px;border-radius:50%;border:2px solid var(--crit);display:inline-block"></i>Winter freeze (not in the shading)</span></div></div>
+      <div style="display:grid;gap:16px">
+        <div class="verdict ${v.cls}"><b>${v.head}</b><span class="sub">${v.text}</span></div>
+        ${p.frz ? `<div class="alert"><b>Winter freeze</b><span>The ${y} winter dropped to ${fmt(D.weather[r.id].find((x) => x.vintage === y).winter_min_tmin, 0)} °C. Buds and vines can die below about −22 °C, which shrinks the crop whatever the summer brings. The envelope can't see this.</span></div>` : ""}
+        <div class="grapes"><div><span class="k">Which grapes did ${y} suit?</span><span class="sub">Season average ${p.gst.toFixed(1)} °C (${r.hemisphere === "S" ? "Oct–Apr" : "Apr–Oct"}), against each grape's ripening band.</span></div>
+          ${row("Right in the middle", g.best, "best")}${row("Within range", g.ok)}${row("Too warm for", g.warm)}${row("Too cool for", g.cool)}
+          <p class="sub" style="font-size:12.5px">Bands after Jones (2006), approximate. The weather grid is 10–25 km wide, so cooler hillside or higher sites can suit grapes listed as "too warm".</p></div>
+      </div>
+    </div>
+  </section>`;
+}
+function renderEnvelope(r, sel) {
+  const svg = $("env"), e = E(); if (!svg || !e) return;
+  const n = e.normals[r.id];
+  const W = Math.max(300, $("env-wrap").clientWidth), HT = Math.round(Math.min(420, Math.max(280, W * 0.72))), m = { l: 44, r: 12, t: 10, b: 40 };
+  svg.setAttribute("viewBox", `0 0 ${W} ${HT}`);
+  const dT = e.dT, dR = e.dR, sx = dT[1] - dT[0], sy = dR[1] - dR[0];
+  const tx0 = n.t0 + dT[0] - sx / 2, tx1 = n.t0 + dT[dT.length - 1] + sx / 2, ry0 = dR[0] - sy / 2, ry1 = dR[dR.length - 1] + sy / 2;
+  const X = (t) => m.l + ((t - tx0) / (tx1 - tx0)) * (W - m.l - m.r);
+  const Y = (d) => m.t + (1 - (d - ry0) / (ry1 - ry0)) * (HT - m.t - m.b);
+  const rainD = (mm) => log2((mm + 5) / (n.r0 + 5));
+  // Background: one canvas pixel per grid node, stretched smoothly (bilinear) over the plot.
+  const css = getComputedStyle(document.documentElement), col = (v) => css.getPropertyValue(v).trim();
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [bad, good, base] = [hex(col("--serious")), hex(col("--series")), hex(col("--surface"))];
+  const cv = document.createElement("canvas"); cv.width = dT.length; cv.height = dR.length;
+  const cx = cv.getContext("2d"), img = cx.createImageData(cv.width, cv.height);
+  dR.forEach((_, i) => dT.forEach((_, j) => {
+    const z = e.z[i][j], a = Math.min(1, e.w[i][j] / e.min_weight) ** 1.5;
+    const [c, k] = z < 0 ? [bad, Math.min(1, -z / 0.9) * 0.85] : [good, Math.min(1, z / 0.45) * 0.6];
+    const o = ((dR.length - 1 - i) * cv.width + j) * 4;
+    for (let q = 0; q < 3; q++) img.data[o + q] = Math.round(base[q] + (c[q] - base[q]) * k * a);
+    img.data[o + 3] = 255;
+  }));
+  cx.putImageData(img, 0, 0);
+  let g = `<image href="${cv.toDataURL()}" x="${X(tx0)}" y="${Y(ry1)}" width="${X(tx1) - X(tx0)}" height="${Y(ry0) - Y(ry1)}" preserveAspectRatio="none" style="image-rendering:auto"/>`;
+  // Envelope edge: marching squares on the grid, only where enough vintages back it up.
+  let path = "";
+  const lerp = (a, b, va, vb) => a + (b - a) * ((e.edge - va) / (vb - va));
+  for (let i = 0; i < dR.length - 1; i++) for (let j = 0; j < dT.length - 1; j++) {
+    if (Math.min(e.w[i][j], e.w[i][j + 1], e.w[i + 1][j], e.w[i + 1][j + 1]) < e.min_weight * 0.7) continue;
+    const c = [[i, j], [i, j + 1], [i + 1, j + 1], [i + 1, j]], pts = [];
+    for (let s = 0; s < 4; s++) { const [a1, b1] = c[s], [a2, b2] = c[(s + 1) % 4], v1 = e.z[a1][b1], v2 = e.z[a2][b2];
+      if ((v1 - e.edge) * (v2 - e.edge) < 0) pts.push([X(n.t0 + lerp(dT[b1], dT[b2], v1, v2)), Y(lerp(dR[a1], dR[a2], v1, v2))]); }
+    for (let s = 0; s + 1 < pts.length; s += 2) path += `M${pts[s][0].toFixed(1)} ${pts[s][1].toFixed(1)}L${pts[s + 1][0].toFixed(1)} ${pts[s + 1][1].toFixed(1)}`;
+  }
+  g += `<path d="${path}" stroke="var(--ink)" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  // Axes: temperature along the bottom, harvest rain (log) up the side.
+  for (let t = Math.ceil(tx0); t <= tx1; t++) g += `<text x="${X(t)}" y="${HT - 24}" text-anchor="middle">${t}</text>`;
+  g += `<text class="axt" x="${(m.l + W - m.r) / 2}" y="${HT - 5}" text-anchor="middle">Growing-season average (°C)</text>`;
+  [2, 5, 10, 20, 50, 100, 200, 400, 800].forEach((mm) => { const d = rainD(mm); if (d > ry0 + 0.1 && d < ry1 - 0.1) g += `<text x="${m.l - 6}" y="${Y(d) + 4}" text-anchor="end">${mm}</text>`; });
+  g += `<text class="axt" transform="translate(12 ${(m.t + HT - m.b) / 2}) rotate(-90)" text-anchor="middle">Harvest rain (mm)</text>`;
+  g += `<line x1="${X(n.t0)}" x2="${X(n.t0)}" y1="${m.t}" y2="${HT - m.b}" stroke="var(--muted)" stroke-dasharray="2 3"/><text x="${X(n.t0) + 4}" y="${m.t + 12}">normal</text>`;
+  // Every year as a dot; freezes ringed; the chosen year large and labelled.
+  const pts = e.points[r.id].map((q) => envPoint(r.id, q[0])).filter(Boolean)
+    .map((p) => ({ ...p, x: X(p.gst), y: Y(Math.max(ry0, Math.min(ry1, p.dR))) }));
+  g += pts.filter((p) => p.vintage !== sel).map((p) => `${p.frz ? `<circle cx="${p.x}" cy="${p.y}" r="7.5" fill="none" stroke="var(--crit)" stroke-width="2"/>` : ""}<circle cx="${p.x}" cy="${p.y}" r="3.6" fill="var(--surface)" stroke="var(--ink-2)" stroke-width="1.3"/>`).join("");
+  const s = pts.find((p) => p.vintage === sel);
+  if (s) { const right = s.x < W - 70;
+    g += `${s.frz ? `<circle cx="${s.x}" cy="${s.y}" r="10" fill="none" stroke="var(--crit)" stroke-width="2.2"/>` : ""}<circle cx="${s.x}" cy="${s.y}" r="6.5" fill="var(--ink)" stroke="var(--surface)" stroke-width="2"/>
+      <text class="sel" x="${s.x + (right ? 11 : -11)}" y="${s.y - 9}" text-anchor="${right ? "start" : "end"}">${sel}</text>`; }
+  svg.innerHTML = g;
+  svg.setAttribute("aria-label", `${r.label} vintage envelope: season warmth against harvest rain, ${sel} highlighted`);
+  const tip = $("tip");
+  const near = (evt) => { const b = svg.getBoundingClientRect(), px = (evt.clientX - b.left) * (W / b.width), py = (evt.clientY - b.top) * (HT / b.height);
+    let best = null, bd = 14 * 14; pts.forEach((p) => { const d = (p.x - px) ** 2 + (p.y - py) ** 2; if (d < bd) { bd = d; best = p; } }); return [best, b]; };
+  svg.onmousemove = (evt) => { const [p, b] = near(evt); if (!p) { tip.hidden = true; return; }
+    tip.innerHTML = `<b>${p.vintage}</b> · ${envVerdict(r, p).head.toLowerCase()}<br>${p.gst.toFixed(1)} °C season · ${fmt(p.rain, 0)} mm harvest rain${p.frz ? "<br>Winter freeze" : ""}`;
+    placeTip(b.left + (p.x / W) * b.width, b.top + (p.y / HT) * b.height - 6); };
+  svg.onmouseleave = () => (tip.hidden = true);
+  svg.onclick = (evt) => { const [p] = near(evt); if (p) location.hash = `${H(r.id)}-${p.vintage}`; };
+}
+function drivers(r, vintage) {
+  const w = D.weather[r.id], n = D.normals[r.id], row = w.find((x) => x.vintage === vintage);
+  if (!row) return '<p class="sub">No weather for this vintage.</p>';
+  return DRIVERS.map((X) => {
+    const v = row[X.f], N = n[X.f];
+    let lo = Math.min(...w.map((x) => x[X.f]), N.p10), hi = Math.max(...w.map((x) => x[X.f]), N.p90); if (hi === lo) hi = lo + 1;
+    const pad = (hi - lo) * 0.04; lo -= pad; hi += pad;
+    const x = (t) => `${((t - lo) / (hi - lo)) * 100}%`;
+    const fl = v > N.p90 ? ["Above normal", 1] : v < N.p10 ? ["Below normal", 1] : ["Within normal", 0];
+    return `<div class="drv" style="--c:var(--series)"><span class="name">${X.name}</span>
+      <span class="val">${fmt(v, X.d)} ${X.unit} <span class="flag${fl[1] ? " hi" : ""}">${fl[0]}</span></span>
+      <div class="bullet" role="img" aria-label="${X.name}: ${fmt(v, X.d)} ${X.unit}; normal ${fmt(N.p10, X.d)} to ${fmt(N.p90, X.d)}">
+        <div class="ax"></div><div class="nr" style="left:${x(N.p10)};width:calc(${x(N.p90)} - ${x(N.p10)})"></div>
+        <div class="md" style="left:${x(N.median)}"></div><div class="me" style="left:${x(v)}"></div></div>
+      <span class="why">${X.why(r)} Normal: ${fmt(N.p10, X.d)} to ${fmt(N.p90, X.d)} ${X.unit}.</span></div>`;
+  }).join("");
+}
+function renderChart(r, sel) {
+  const svg = $("chart"); if (!svg) return;
+  const W = Math.max(320, $("chart-wrap").clientWidth), HT = W < 560 ? 240 : 300, m = { l: 40, r: 14, t: 12, b: 28 };
+  svg.setAttribute("viewBox", `0 0 ${W} ${HT}`);
+  const rated = r.rated;
+  const pts = rated ? D.history[r.id] : U(r.id).filter((o) => o.vintage >= 1990);
+  const fc = rated ? (D.forecasts[r.id] || []) : [];
+  const all = pts.concat(fc.map((f) => ({ ...f, fc: true })));
+  const x0 = Math.min(...all.map((p) => p.vintage)) - 0.5, x1 = Math.max(...all.map((p) => p.vintage)) + 0.5;
+  let y0, y1, step;
+  if (rated) { const mn = Math.min(...pts.flatMap((p) => [p.score, p.q10])); step = 100 - mn > 25 ? 10 : 5; y0 = Math.floor(mn / step) * step; y1 = 100; }
+  else if (hasEst(pts[0])) { const mn = Math.min(...pts.map((p) => p.est_q10)); step = 5; y0 = Math.min(80, Math.floor(mn / 5) * 5); y1 = 100; }
+  else { y0 = -3; y1 = 2; step = 1; }
+  const estMode = !rated && hasEst(pts[0]);
+  const X = (v) => m.l + ((v - x0) / (x1 - x0)) * (W - m.l - m.r), Y = (v) => m.t + (1 - (v - y0) / (y1 - y0)) * (HT - m.t - m.b);
+  const [lo, md, hi] = rated ? ["q10", "q50", "q90"] : estMode ? ["est_q10", "est_q50", "est_q90"] : ["z_q10", "z_q50", "z_q90"];
+  const c = `var(--series)`;
+  let g = "";
+  for (let v = y0; v <= y1; v += step) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${rated || estMode ? v : signed(v, 0)}</text>`;
+  const ys = x1 - x0 > 40 ? 10 : 5;
+  for (let v = Math.ceil(x0 / ys) * ys; v <= x1; v += ys) g += `<text x="${X(v)}" y="${HT - 8}" text-anchor="middle">${v}</text>`;
+  g += `<line x1="${X(sel)}" x2="${X(sel)}" y1="${m.t}" y2="${HT - m.b}" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 3"/>`;
+  if (!rated && !estMode) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--muted)"/>`;
+  g += `<polygon points="${all.map((p) => `${X(p.vintage)},${Y(p[lo])}`).join(" ")} ${all.slice().reverse().map((p) => `${X(p.vintage)},${Y(p[hi])}`).join(" ")}" fill="${c}" opacity="0.18"/>`;
+  g += `<polyline points="${all.map((p) => `${X(p.vintage)},${Y(p[md])}`).join(" ")}" fill="none" stroke="${c}" stroke-width="2"/>`;
+  if (rated) {
+    g += pts.map((p) => `<circle cx="${X(p.vintage)}" cy="${Y(p.score)}" r="${p.vintage === sel ? 6 : 4}" fill="var(--ink)" stroke="var(--surface)" stroke-width="1.5"/>`).join("");
+    g += fc.map((f) => `<line x1="${X(f.vintage)}" x2="${X(f.vintage)}" y1="${Y(f.q10)}" y2="${Y(f.q90)}" stroke="${c}" stroke-width="3" stroke-linecap="round"/><circle cx="${X(f.vintage)}" cy="${Y(f.q50)}" r="${f.vintage === sel ? 7 : 5.5}" fill="var(--surface)" stroke="${c}" stroke-width="2.5"/>`).join("");
+  } else {
+    g += pts.map((p) => p.winter_min_tmin <= FREEZE ? `<path d="M${X(p.vintage)} ${Y(y0) - 2} l-6 -10 h12 z" fill="var(--crit)"/>` : "").join("");
+  }
+  // Smoke seasons: amber dots along the top edge (freeze markers sit along the bottom).
+  g += all.filter((p) => SMOKE(r.id, p.vintage)).map((p) => `<circle cx="${X(p.vintage)}" cy="${m.t + 5}" r="4" fill="var(--warn)" stroke="var(--surface)" stroke-width="1.5"/>`).join("");
+  svg.innerHTML = g;
+  svg.setAttribute("aria-label", rated ? `${r.label}: critics' scores against weather-based predictions` : `${r.label}: weather outlook by year, freeze winters marked`);
+  const tip = $("tip");
+  const yrAt = (evt) => { const b = svg.getBoundingClientRect(); return Math.round(x0 + (((evt.clientX - b.left) * (W / b.width) - m.l) / (W - m.l - m.r)) * (x1 - x0)); };
+  svg.onmousemove = (evt) => { const yr = yrAt(evt), p = all.find((q) => q.vintage === yr); if (!p) { tip.hidden = true; return; }
+    const b = svg.getBoundingClientRect();
+    tip.innerHTML = rated ? (p.fc ? `<b>${yr}</b> · not yet scored<br>Forecast ${Math.round(p.q50)} (likely ${Math.round(p.q10)}–${Math.round(p.q90)})`
+      : `<b>${yr}</b> · critics ${p.score}<br>Weather pointed to ${Math.round(p.q50)} (${Math.round(p.q10)}–${Math.round(p.q90)})`)
+      : `<b>${yr}</b> · ${estMode ? `weather estimate ${est(p)} (${estRange(p)})` : okWord(p.z_q50)[0]}<br>Coldest night ${fmt(p.winter_min_tmin, 1)} °C${p.winter_min_tmin <= FREEZE ? " · freeze" : ""}`;
+    if (SMOKE(r.id, yr)) tip.innerHTML += `<br>${SMOKE_TIP}`;
+    placeTip(b.left + (X(yr) / W) * b.width, b.top + (Y(rated && !p.fc ? Math.max(p.score, p[hi]) : p[hi]) / HT) * b.height); };
+  svg.onmouseleave = () => (tip.hidden = true);
+  svg.onclick = (evt) => { const yr = yrAt(evt); if (all.some((q) => q.vintage === yr)) location.hash = `${H(r.id)}-${yr}`; };
+  if (rated) {
+    const inside = pts.filter((p) => p.score >= p.q10 && p.score <= p.q90).length;
+    $("chart-title").textContent = "Every year, predicted vs. scored";
+    $("chart-sub").textContent = `Each past vintage was predicted from its weather without seeing its score. The shaded range caught ${inside} of ${pts.length} real scores. Click a year to open it.`;
+    $("chart-legend").innerHTML = `<span style="--c:${c}"><i class="sw"></i>Predicted range</span><span><i style="width:14px;height:2px;background:${c};display:inline-block"></i>Best guess</span>
+      <span><i style="width:8px;height:8px;border-radius:50%;background:var(--ink);display:inline-block"></i>Critics' score (Wine Spectator)</span><span><i style="width:10px;height:10px;border-radius:50%;border:2px solid ${c};display:inline-block"></i>Forecast, not yet scored</span>${D.smoke && D.smoke[r.id] ? '<span><i style="width:8px;height:8px;border-radius:50%;background:var(--warn);display:inline-block"></i>Heavy wildfire nearby (smoke risk)</span>' : ""}`;
+  } else {
+    $("chart-title").textContent = `${r.label} seasons, year by year`;
+    $("chart-sub").textContent = estMode ? `Estimated scores from the weather alone (no critic chart covers ${r.label}), using patterns learned in the ${nScored()} critic-scored charts. Red markers: winters below −22 °C. Click a year to open it.`
+      : `Weather outlook compared with a typical year in ${r.label}, using patterns learned in the ${nScored()} critic-scored charts. Red markers: winters below −22 °C. Click a year to open it.`;
+    $("chart-legend").innerHTML = `<span style="--c:${c}"><i class="sw"></i>Likely range</span><span><i style="width:14px;height:2px;background:${c};display:inline-block"></i>Best guess</span>
+      <span><i style="width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:10px solid var(--crit);display:inline-block"></i>Freeze winter</span>${D.smoke && D.smoke[r.id] ? '<span><i style="width:8px;height:8px;border-radius:50%;background:var(--warn);display:inline-block"></i>Heavy wildfire nearby (smoke risk)</span>' : ""}`;
+  }
+}
+
+/* ---------- view 4: scan a label ----------
+   The photo is read on this device and then dropped (see scan.js). Only the recognised
+   text and the match live in SCAN, in memory, until the page is closed. */
+const EXAMPLE_TEXT = "GRAND VIN\nCHÂTEAU EXEMPLE\n2016\nPAUILLAC\nAPPELLATION PAUILLAC CONTRÔLÉE\nMIS EN BOUTEILLE AU CHÂTEAU\nEst. 1868";
+let SCAN = null;const LOCK = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2.5" y="7" width="11" height="7.5" rx="1.5" fill="currentColor"/><path d="M5 7V5a3 3 0 016 0v2" stroke="currentColor" stroke-width="1.6"/></svg>';
+const STEPS = [["check", "Check the file"], ["open", "Open the photo"], ["read", "Read the label"], ["match", "Find the region and year"]];
+
+function scanFrom(text, example) {
+  const m = Scanner.matchLabel(text);
+  const cands = m.candidates.filter((c) => CAT[c.region]);
+  SCAN = { text, example, cands, region: cands[0] ? cands[0].region : "", vintage: m.vintage, nonVintage: m.nonVintage };
+}
+/* Claude's reading of the label: what it saw, and the chart it chose. If it named no chart we
+   still try our own place-name matcher on the words it read. */
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function readAs(s) {
+  const a = s.ai, bits = [[a.producer, a.wine].filter(Boolean).join(" "), a.grape, [a.place, a.country].filter(Boolean).join(", "),
+    s.vintage || (s.nonVintage ? "non-vintage" : "no year visible")].filter(Boolean);
+  return `Claude read: ${bits.map((b) => `<code>${esc(b)}</code>`).join(" ")}.`;
+}
+/* Why a scan found no match, in plain words. Claude's read tells us whether the label simply
+   has no year, or names a place we don't cover; the on-device reader can only say it saw nothing. */
+function scanVerdict(s) {
+  if (s.example) return null;
+  if (s.notLabel) return ["Not a wine label", "That doesn't look like a wine label. Try a photo of the front of the bottle."];
+  if (s.notGrape) return ["Not a grape wine", `${s.ai.producer || "This"} is made from something other than grapes (fruit, flowers, honey or rice). Vintage charts only rate grape wines, so there's no year rating for it.`];
+  const m = aiMiss(s);
+  if (!m) return null;
+  const where = s.ai && (s.ai.place || s.ai.country);
+  return [!s.ai && !s.region && !s.vintage ? "Couldn't read the label" : !s.region && where ? "Not a region we cover" : !s.vintage ? "No vintage year" : "No region on the label", m];
+}
+function aiMiss(s) {
+  if (!s.ai) return !s.region && !s.vintage ? "Couldn't make out a region or a year. Try a closer, straighter photo in good light, or pick them below." : "";
+  const where = s.ai.place || s.ai.country, out = [];
+  if (!s.region && where) out.push(`${where} isn't one of the ${D.catalog.length} regions we cover yet.`);
+  else if (!s.region) out.push("The label doesn't say where the grapes were grown. Pick the region below if you know it.");
+  if (!s.vintage) out.push(s.nonVintage ? "It's a non-vintage wine (a blend of years), so there's no single year to rate." : "There's no vintage year on this label. Pick one below if it's printed elsewhere on the bottle.");
+  return out.join(" ");
+}
+function scanFromAI(ai) {
+  const str = (v) => (typeof v === "string" && v.trim() ? v.trim() : null);
+  const words = ["producer", "wine", "grape", "place", "country"].map((k) => str(ai[k])).filter(Boolean);
+  const m = Scanner.matchLabel(words.join("\n"));
+  const cands = m.candidates.filter((c) => CAT[c.region]);
+  const id = str(ai.region_id) && CAT[ai.region_id] ? ai.region_id : cands[0] ? cands[0].region : "";
+  const y = Number.isInteger(ai.vintage) && ai.vintage >= 1950 && ai.vintage <= new Date().getFullYear() ? ai.vintage : null;
+  SCAN = { ai: { producer: str(ai.producer), wine: str(ai.wine), grape: str(ai.grape), place: str(ai.place), country: str(ai.country) },
+           cands, region: id, vintage: y, nonVintage: ai.non_vintage === true && !y, notLabel: ai.not_label === true, notGrape: ai.grape_wine === false };
+}
+function viewScan() {
+  if (!SCAN) scanFrom(EXAMPLE_TEXT, true);
+  const canScan = typeof Worker !== "undefined" && typeof OffscreenCanvas !== "undefined" && typeof WebAssembly !== "undefined";
+  $("view").innerHTML = `
+  <div class="scan-grid">
+    <section class="panel">
+      <div style="display:grid;gap:6px"><h2>Scan a wine label</h2>
+        <p class="sub">Photograph the front label, straight on and close enough to fill the frame. We read the region and the year, then show how that vintage turned out.</p></div>
+      ${canScan ? `<label class="drop" id="drop" for="photo">
+        <input id="photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
+        <b>Choose or take a photo</b><span>or drop one here · JPEG, PNG, WebP or HEIC (iPhone)</span></label>`
+        : `<p class="err">This browser can't read photos on the device. Choose the region and year on the right instead.</p>`}
+      <p class="privacy">${LOCK}<span id="privacy"><b>Your photo isn't saved.</b></span></p>
+      <div id="signin" hidden></div>
+      <ol class="steps" id="steps">${STEPS.map(([k, t]) => `<li data-k="${k}"><span>${t}</span><span class="pct"></span></li>`).join("")}</ol>
+      <p class="err" id="scan-err" role="alert" hidden></p>
+      <p class="sub">Works best with the front label filling most of the frame, in good light.</p>
+    </section>
+    <section class="panel" id="scan-result" aria-live="polite"></section>
+  </div>`;
+  if (canScan) {
+    const input = $("photo"), drop = $("drop");
+    input.onchange = () => { const f = input.files[0]; input.value = ""; if (f) runScan(f); };
+    drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
+    drop.ondragleave = () => drop.classList.remove("over");
+    drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) runScan(f); };
+  }
+  renderScanResult();
+  renderReaderInfo();
+}
+/* Who reads the label: Claude inside claude.ai, Claude via this site's backend, or this device. */
+async function renderReaderInfo() {
+  const reader = await Scanner.claudeReader(), p = $("privacy"), box = $("signin");
+  if (!p) return;
+  if (reader && reader.kind === "artifact") {
+    p.innerHTML = "<b>Your photo isn't saved.</b> To read the label, a reduced copy is sent to Claude on your Claude account (it asks your permission the first time). If you say no, the label is read on this device instead, less accurately.";
+    return;
+  }
+  const st = reader ? await Scanner.serverStatus() : null;
+  if (!st) { p.innerHTML = "<b>Your photo never leaves this device.</b> The label is read right here in your browser, then the photo is dropped."; return; }
+  p.innerHTML = `<b>Your photo isn't saved.</b> A reduced copy goes to Claude (Anthropic's API) to read the label and is discarded straight after; this site never stores it. Limit: ${st.per_minute} reads a minute${st.signed_in ? " (signed in)" : " per visitor"}. Past that, the label is read on this device instead, less accurately.`;
+  if (!st.sign_in_available) return;
+  box.hidden = false;
+  box.innerHTML = st.signed_in
+    ? `<p class="sub">Signed in. <button type="button" class="linkbtn" id="signout">Sign out</button></p>`
+    : `<form class="signin" id="signin-form"><label class="sub" for="code">Owner access code</label>
+        <input id="code" type="password" autocomplete="current-password" required maxlength="200">
+        <button type="submit">Sign in</button><span class="sub" id="signin-msg" role="status"></span></form>`;
+  if (st.signed_in) $("signout").onclick = async () => { await Scanner.signOut(); renderReaderInfo(); };
+  else $("signin-form").onsubmit = async (e) => {
+    e.preventDefault(); const msg = $("signin-msg");
+    try { await Scanner.signIn($("code").value); renderReaderInfo(); }
+    catch (err) { msg.textContent = err.message; }
+  };
+}
+
+async function runScan(file) {
+  const steps = [...$("steps").children], err = $("scan-err"), drop = $("drop");
+  let current = null;
+  const set = (k, p) => {
+    current = k; const idx = STEPS.findIndex(([s]) => s === k);
+    steps.forEach((li, i) => { li.className = i < idx ? "done" : i === idx ? "active" : ""; li.querySelector(".pct").textContent = ""; });
+    if (p != null && steps[idx]) steps[idx].querySelector(".pct").textContent = `${Math.round(p * 100)}%`;
+  };
+  err.hidden = true; drop.classList.add("busy");
+  try {
+    const r = await Scanner.readLabel(file, set, D.catalog);
+    file = null; // drop our reference to the photo
+    set("match");
+    if (r.ai) scanFromAI(r.ai); else { scanFrom(r.text, false); SCAN.fallback = r.fallback; SCAN.why = r.why; }
+    steps.forEach((li) => (li.className = "done"));
+    renderScanResult();
+  } catch (e) {
+    const li = steps.find((x) => x.dataset.k === current); if (li) li.className = "fail";
+    err.textContent = e instanceof Scanner.ScanError ? e.message : "Something went wrong reading this photo. Try another photo, or pick the region and year below.";
+    err.hidden = false;
+  } finally { drop.classList.remove("busy"); }
+}
+
+function renderScanResult() {
+  const s = SCAN, el = $("scan-result"); if (!el) return;
+  const top = s.cands.find((c) => c.region === s.region);
+  el.innerHTML = `
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2>${s.example ? "Example label" : "What we read"}</h2>
+      ${s.example ? '<span class="badge">Example, not your photo</span>' : ""}</div>
+    ${(() => { const v = scanVerdict(s); return v ? `<div class="verdict"><b>${esc(v[0])}</b><span class="sub">${esc(v[1])}</span></div>` : ""; })()}
+    ${s.cands.length > 1 ? `<div class="cands"><span>Possible regions:</span>${s.cands.map((c) => `<button type="button" class="cand" data-r="${c.region}" aria-pressed="${c.region === s.region}">${nameOf(CAT[c.region])}</button>`).join("")}</div>` : ""}
+    <div class="form-row">
+      <label class="field" for="scan-region">Region
+        <select id="scan-region"><option value="">Choose a region…</option>${byCountry(D.catalog).map(([c, rs]) => `<optgroup label="${c}">${rs.map((x) => `<option value="${x.id}"${x.id === s.region ? " selected" : ""}>${nameOf(x)}</option>`).join("")}</optgroup>`).join("")}</select></label>
+      <label class="field" for="scan-year">Vintage
+        <input id="scan-year" type="number" inputmode="numeric" min="1950" max="${new Date().getFullYear()}" placeholder="2019" value="${s.vintage || ""}"></label>
+    </div>
+    <p class="evidence">${s.ai ? readAs(s) : `${top && top.why.length ? `Matched ${top.why.slice(0, 3).map((w) => `<code>${w}</code>`).join(" ")}` : s.text ? "No region name recognised." : ""}${s.vintage ? ` · year <code>${s.vintage}</code>` : s.text ? " · no year found" : ""}.${s.fallback ? ` Read on this device${s.why ? `: ${esc(s.why)}` : ", because Claude wasn't available"}.` : ""}`} Check both and correct them if needed.</p>
+    <div class="prog" id="prog">${prognosis(s.region, s.vintage, s.nonVintage)}</div>`;
+  const redraw = () => ($("prog").innerHTML = prognosis(s.region, s.vintage, s.nonVintage));
+  $("scan-region").onchange = (e) => { s.region = e.target.value; renderScanResult(); };
+  $("scan-year").oninput = (e) => { const v = +e.target.value; s.vintage = v >= 1950 && v <= new Date().getFullYear() ? v : null; redraw(); };
+  // Tapping a year in the chart strip picks that vintage.
+  $("prog").onclick = (e) => { const b = e.target.closest(".yr"); if (!b) return; s.vintage = +b.dataset.y; $("scan-year").value = s.vintage; redraw(); };
+  el.querySelectorAll(".cand").forEach((b) => (b.onclick = () => { s.region = b.dataset.r; renderScanResult(); }));
+}
+
+/* Critics' scores for any charted region. Published regions carry the weather predictions
+   too; regions still being added have scores only. */
+const scoresOf = (id) => (R[id] && D.history[id]) ? D.history[id] : (D.scores[id] || []).map(([vintage, score]) => ({ vintage, score }));
+
+/* The region's recent years as tappable tiles, newest first (same colours as the vintage chart). */
+function yearStrip(id, sel) {
+  const c = CAT[id]; let items;
+  if (c.rated) {
+    items = scoresOf(id).map((h) => { const T = tierOf(h.score); return { v: h.vintage, t: h.score, cls: `cell-t${T.t}`, tip: `critics ${h.score}, ${T.label}` }; });
+    // (smoke marks are added below for every kind of tile)
+    if (R[id]) items = items.concat((D.forecasts[id] || []).map((f) => ({ v: f.vintage, t: Math.round(f.q50), cls: `fc ${R[id].skill_r2 < 0 ? "lowc" : "cell-t" + tierOf(f.q50).t}`, tip: `our forecast ${Math.round(f.q50)}, not yet scored` })));
+  } else if (R[id]) {
+    items = U(id).filter((o) => o.vintage >= 1990).map((o) => { const [w, sym] = okWord(o.z_q50), frz = o.winter_min_tmin <= FREEZE;
+      return hasEst(o) ? { v: o.vintage, t: est(o), cls: "fc lowc" + (frz ? " frz" : ""), tip: `weather estimate ${est(o)}${frz ? ", winter freeze" : ""}` }
+        : { v: o.vintage, t: frz ? "✱" : sym, cls: "ok" + (frz ? " frz" : ""), tip: frz ? "winter freeze" : w.toLowerCase() }; });
+  } else return "";
+  items = items.sort((a, b) => b.v - a.v).slice(0, 15).map((i) => SMOKE(id, i.v) ? { ...i, cls: i.cls + " smk", tip: i.tip + ", wildfire smoke risk" } : i);
+  if (!items.length) return "";
+  return `<div class="eyebrow">${nameOf(c)} · ${c.rated ? "critics' scores" : "weather estimates (no critic chart)"}, newest first</div>
+    <div class="strip" role="group" aria-label="${nameOf(c)} by vintage">${items.map((i) => `<button type="button" class="yr ${i.cls}" data-y="${i.v}" aria-pressed="${i.v === sel}" aria-label="${i.v}: ${i.tip}" title="${i.v}: ${i.tip}"><small>${i.v}</small>${i.t}</button>`).join("")}</div>
+    ${c.rated && items.some((i) => i.cls.startsWith("fc")) ? '<p class="sub">Dashed tiles are our forecasts for years critics haven\'t scored yet.</p>' : ""}`;
+}
+
+/* What a buyer needs to know about one region + year, then the region's chart for context. */
+function prognosis(id, y, nonVintage) {
+  const c = CAT[id];
+  if (!c) return '<p class="sub">Choose the region from the label to see how its vintages turned out.</p>';
+  const strip = yearStrip(id, y);
+  if (!y) {
+    const sc = c.rated ? scoresOf(id) : [], recent = sc.slice(-10);
+    const avg = recent.length ? recent.reduce((a, h) => a + h.score, 0) / recent.length : null;
+    const worst = recent.length ? recent.reduce((a, h) => (h.score < a.score ? h : a)) : null;
+    return `<div class="note">${nonVintage
+        ? "<b>This looks like a non-vintage wine.</b> It's a blend of several years, made to taste the same every year, so there's no single vintage to rate."
+        : "<b>No year on the front label.</b> Most wines print it on the back label or the neck. Check there, then tap that year below."}</div>
+      ${strip}
+      ${avg != null ? `<p class="sub">Over the last ${recent.length} scored years, ${nameOf(c)} averaged <b>${avg.toFixed(0)}</b>. The weakest was ${worst.vintage} (${worst.score}).</p>` : ""}`;
+  }
+  return detail(id, y) + strip;
+}
+
+function detail(id, y) { return detailCore(id, y) + smokeAlert(id, y); }
+function detailCore(id, y) {
+  const c = CAT[id], r = R[id], nm = nameOf(c);
+  const guide = (t) => (r ? `<a class="btn" href="#${H(id)}-${y}">${t}</a>` : "");
+  if (c.rated) {
+    const h = scoresOf(id).find((x) => x.vintage === y), f = r && (D.forecasts[id] || []).find((x) => x.vintage === y);
+    if (h) { const T = tierOf(h.score);
+      return `<div class="eyebrow">${nm} · ${y} · scored by critics</div>
+        <div class="headline"><div class="big">${h.score}<small>/100</small></div><span class="tierlabel cell-t${T.t}">${T.label}</span></div>
+        <p class="range">${h.score >= 92 ? "A strong year here: worth paying a little more for." : h.score >= 89 ? "A solid year. The producer matters more than the vintage." : "A weaker year here. Choose top producers, and drink rather than cellar."}${h.q50 != null ? ` The weather alone pointed to about <b>${Math.round(h.q50)}</b>.` : ""}</p>
+        ${guide(`Why ${y} turned out this way`)}`; }
+    if (f) { const tr = trust(r), low = r.skill_r2 != null && r.skill_r2 < 0;
+      return `<div class="eyebrow">${nm} · ${y} · not yet scored · our forecast</div>
+        <div class="headline"><div class="big">${Math.round(f.q50)}<small>/100</small></div><div class="range">Likely <b>${Math.round(f.q10)}–${Math.round(f.q90)}</b><br>8 in 10 chance</div></div>
+        <div class="trust">${chip(tr)}<p>${low ? "In this region the weather hasn't predicted scores well, so treat this as the region's usual level." : tr.d}</p></div>
+        ${guide(`See the ${y} season`)}`; }
+    const sc = scoresOf(id);
+    if (!sc.length) return `<p class="sub">No critics' scores for ${nm} yet.</p>`;
+    if (y < sc[0].vintage) return `<p class="sub">Our ${nm} scores start in ${sc[0].vintage}, so ${y} isn't covered. A wine that old is mostly about how it was stored.</p>`;
+    if (y > sc[sc.length - 1].vintage) return `<p class="sub">Critics haven't scored ${nm} ${y} yet.${r ? "" : " Our weather forecast for this chart is still being added."}</p>`;
+    return `<p class="sub">Critics didn't publish a final score for ${nm} ${y}.</p>`;
+  }
+  if (!r) return `<p class="sub">No critic chart covers ${c.label}, so we estimate it from the weather, and ${c.label}'s weather is still being downloaded. Check back soon.</p>`;
+  const o = U(id).find((x) => x.vintage === y), tr = trust(r);
+  if (!o) return `<p class="sub">We don't have a complete ${y} season for ${c.label}. Outlooks cover 1990 to the most recent finished harvest.</p>`;
+  const [w] = okWord(o.z_q50), frz = o.winter_min_tmin <= FREEZE;
+  return `<div class="eyebrow">${c.label} · ${y} · ${hasEst(o) ? "weather estimate · no critic chart" : "weather outlook"}</div>
+    ${hasEst(o) ? `<div class="headline"><div class="big">${est(o)}<small>/100</small></div><div class="range">Likely <b>${estRange(o)}</b><br>${w.toLowerCase()} for ${c.label}</div></div>
+    <p class="sub">${estNote(c.label)}</p>` : `<div class="headline"><div class="big word">${w}</div></div>
+    <p class="range">On the weather alone, compared with a typical year in ${c.label}. No critic chart covers this region.</p>`}
+    ${frz ? `<div class="alert"><b>Winter freeze</b><span>${fmt(o.winter_min_tmin, 0)} °C that winter: crops were likely damaged, which this outlook can't see.</span></div>` : ""}
+    <div class="trust">${chip(tr)}<p>${tr.d}</p></div>
+    ${guide(`See the ${y} season`)}`;
+}
+
+/* ---------- tooltips ---------- */
+function placeTip(cx, cy) { const t = $("tip"); t.hidden = false;
+  const w = t.offsetWidth / 2 + 8; t.style.left = `${Math.min(innerWidth - w, Math.max(w, cx))}px`; t.style.top = `${cy}px`; }
+function bindTips(root) {
+  root.querySelectorAll("[data-tip]").forEach((el) => {
+    const on = () => { const b = el.getBoundingClientRect(); $("tip").innerHTML = el.dataset.tip; placeTip(b.left + b.width / 2, b.top); };
+    el.addEventListener("mouseenter", on); el.addEventListener("focus", on);
+    el.addEventListener("mouseleave", () => ($("tip").hidden = true)); el.addEventListener("blur", () => ($("tip").hidden = true));
+  });
+}
+
+/* ---------- routing: #chart, #early-read, #scan, #<region>, #<region>-<year> (underscores in ids become hyphens) ---------- */
+let lastRegion = "bordeaux";
+// "#bordeaux-right-2015" -> { id: "bordeaux_right", year: 2015 }; "#napa" -> { id: "napa" }
+function parseRegionHash(h) {
+  const m = h.match(/^([a-z-]+?)(?:-(\d{4}))?$/); if (!m) return null;
+  const id = m[1].replace(/-/g, "_");
+  return R[id] ? { id, year: m[2] ? +m[2] : undefined } : null;
+}
+function route() {
+  $("tip").hidden = true;
+  const h = location.hash.slice(1), reg = parseRegionHash(h);
+  let tab = "chart";
+  if (h === "early-read") { tab = "early"; viewEarly(); }
+  else if (h === "scan") { tab = "scan"; viewScan(); }
+  else if (reg) { tab = "region"; lastRegion = reg.id; viewRegion(reg.id, reg.year); }
+  else viewChart();
+  $("tab-region").href = `#${H(lastRegion)}`;
+  ["chart", "early", "region", "scan"].forEach((t) => $(`tab-${t}`).setAttribute("aria-current", t === tab ? "page" : "false"));
+}
+
+fetch("data.json").then((r) => r.json()).then((d) => {
+  D = d; d.regions.forEach((r) => (R[r.id] = r));
+  (d.catalog || d.regions).forEach((r) => (CAT[r.id] = r)); d.scores ||= {};
+  NEWEST = Math.max(...Object.values(d.forecasts).flat().map((f) => f.vintage));
+  $("tab-early").querySelector("span").textContent = `Early read ${NEWEST}`;
+  $("stamp").textContent = `Weather through ${d.weather_through}`;
+  $("footer").innerHTML = `<p><b>How it works.</b> Each region's growing season is summarised from daily weather: heat, harvest rain, winter cold and more. A tabular foundation model (TabICL) learned how those seasons relate to critics' scores across ${nScored()} vintage charts. Every past year was also predicted without seeing its own score, which is where the reliability ratings come from.</p>
+    <p><b>Sources.</b> Weather: ${d.sources.weather}. Scores: ${d.sources.scores}, used for analysis. Regional weather is not vineyard weather, and one publication's scores reflect its own palate. Not investment advice.</p>`;
+  route();
+  addEventListener("hashchange", route);
+  let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { if (parseRegionHash(location.hash.slice(1))) route(); }, 150); });
+}).catch(() => { $("view").innerHTML = '<p class="err">Couldn\'t load data.json. Serve this folder over HTTP (python3 -m http.server) rather than opening the file directly.</p>'; });
+</script>

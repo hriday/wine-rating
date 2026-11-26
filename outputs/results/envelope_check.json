@@ -1,0 +1,13 @@
+{
+ "vintages": 1004,
+ "charts": 37,
+ "corr_pooled_held_out": 0.23,
+ "median_corr_within_chart": 0.23,
+ "charts_positive": 28,
+ "edge": -0.15,
+ "n_inside": 931,
+ "n_outside": 73,
+ "above_avg_inside": 0.53,
+ "above_avg_outside": 0.36,
+ "mean_score_gap_points": 3.0
+}
