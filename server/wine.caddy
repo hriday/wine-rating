@@ -12,7 +12,7 @@ wine.moosha.org {
 
 	handle /api/* {
 		request_body {
-			max_size 4MB
+			max_size 12MB
 		}
 		# The backend rate-limits on the first X-Forwarded-For address: force it to the real client.
 		reverse_proxy 127.0.0.1:8090 {

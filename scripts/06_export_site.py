@@ -132,3 +132,17 @@ out.write_text(json.dumps(data, separators=(",", ":")))
 print(f"wrote {out} ({out.stat().st_size / 1024:.0f} KB), {len(regions)} regions")
 if skipped:
     print(f"not published yet (no weather or no backtest): {', '.join(skipped)}")
+
+# --- Owner-only: the training table (weather features + critics' scores per region-vintage) ---
+# Written to private/ (gitignored) and uploaded by deploy_site.sh to the server OUTSIDE the public
+# web folder; the backend serves it only to the signed-in owner (/api/training).
+PRIVATE = Path("private")
+PRIVATE.mkdir(exist_ok=True)
+mt = pd.read_csv(R / "modelling_table.csv")
+(PRIVATE / "training.json").write_text(json.dumps({
+    "generated": str(date.today()),
+    "about": "One row per region and vintage: the growing-season weather features the models learn from, and the critics' score they learn to predict.",
+    "columns": list(mt.columns),
+    "rows": [[clean(v) for v in row] for row in mt.itertuples(index=False)],
+}, separators=(",", ":")))
+print(f"wrote private/training.json ({len(mt)} rows, owner only)")

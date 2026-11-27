@@ -56,6 +56,24 @@ header h1 { font-size: clamp(26px, 4vw, 34px); font-weight: 700; }
 header h1 span { color: var(--accent); }
 header p { color: var(--ink-2); max-width: 58ch; margin-top: 2px; }
 .stamp { color: var(--muted); font-size: 12.5px; }
+.hdr-right { display: grid; justify-items: end; gap: 4px; }
+.acct { font-size: 12.5px; color: var(--muted); }
+.acct:hover { color: var(--accent); }
+.login { max-width: 520px; display: grid; gap: 12px; }
+.train { display: grid; gap: 14px; }
+.train-ctl { align-items: end; gap: 16px; }
+.tablewrap { overflow-x: auto; max-height: 70vh; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; }
+.train-tbl { border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; width: 100%; }
+.train-tbl th, .train-tbl td { padding: 5px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.train-tbl th[scope="row"] { text-align: left; font-weight: 500; }
+.train-tbl thead th:first-child { text-align: left; }
+.train-tbl th[scope="row"] a { color: var(--ink); text-decoration: none; }
+.train-tbl th[scope="row"] a:hover { color: var(--accent); text-decoration: underline; }
+.train-tbl thead th { position: sticky; top: 0; background: var(--surface); z-index: 1; }
+.train-tbl thead button { font: 600 12.5px var(--body); color: var(--ink); background: none; border: 0; cursor: pointer; padding: 0; text-align: inherit; }
+.train-tbl thead button small { display: block; font-weight: 400; color: var(--muted); }
+.train-tbl thead button[aria-sort="ascending"]::after { content: " ▲"; color: var(--accent); }
+.train-tbl thead button[aria-sort="descending"]::after { content: " ▼"; color: var(--accent); }
 
 .tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line); }
 .tabs a { font: 600 14.5px var(--body); color: var(--ink-2); text-decoration: none; padding: 10px 14px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
@@ -207,6 +225,8 @@ table.vc { border-collapse: separate; border-spacing: 2px; font-variant-numeric:
 .signin input { font: 14px var(--body); color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; width: min(220px, 100%); }
 .signin button, .linkbtn { font: 600 13.5px var(--body); color: var(--accent); background: none; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
 .linkbtn { border: 0; padding: 0; text-decoration: underline; }
+.addphoto { display: inline-block; justify-self: start; }
+.webinfo { border-left: 3px solid var(--line); padding-left: 10px; }
 /* ---------- vintage envelope ---------- */
 .env-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 22px; align-items: start; }
 @media (max-width: 820px) { .env-grid { grid-template-columns: minmax(0, 1fr); } }
@@ -286,20 +306,21 @@ footer { color: var(--muted); font-size: 12.5px; display: grid; gap: 6px; max-wi
       <h1>Vintage <span>Outlook</span></h1>
       <p>How good is each wine year? Critics' scores where they exist, and weather-based forecasts where they don't yet.</p>
     </div>
-    <div class="stamp" id="stamp"></div>
+    <div class="hdr-right"><div class="stamp" id="stamp"></div><a class="acct" id="acct" href="#login">Owner sign-in</a></div>
   </header>
   <nav class="tabs" aria-label="Views">
     <a href="#chart" id="tab-chart">Vintage chart<small>For buyers</small></a>
     <a href="#early-read" id="tab-early"><span>Early read</span><small>Newest harvest, for collectors</small></a>
     <a href="#bordeaux" id="tab-region">Region guides<small>Why each year turned out as it did</small></a>
     <a href="#scan" id="tab-scan">Scan a label<small>Photo of a bottle → how its year rated</small></a>
+    <a href="#training" id="tab-training" hidden>Training data<small>Owner only · what the models learn from</small></a>
   </nav>
   <main id="view" aria-live="polite"></main>
   <footer id="footer"></footer>
 </div>
 <div class="tip" id="tip" hidden></div>
 
-<script src="scan.js?v=16"></script>
+<script src="scan.js?v=18"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const ICON = {
@@ -795,7 +816,7 @@ const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 function readAs(s) {
   const a = s.ai, bits = [[a.producer, a.wine].filter(Boolean).join(" "), a.grape, [a.place, a.country].filter(Boolean).join(", "),
     s.vintage || (s.nonVintage ? "non-vintage" : "no year visible")].filter(Boolean);
-  return `Claude read: ${bits.map((b) => `<code>${esc(b)}</code>`).join(" ")}.`;
+  return `From the label: ${bits.map((b) => `<code>${esc(b)}</code>`).join(" ")}.`;
 }
 /* Why a scan found no match, in plain words. Claude's read tells us whether the label simply
    has no year, or names a place we don't cover; the on-device reader can only say it saw nothing. */
@@ -822,8 +843,8 @@ function aiMiss(s) {
   if (!s.ai) return !s.region && !s.vintage ? "Couldn't make out a region or a year. Try a closer, straighter photo in good light, or pick them below." : "";
   const where = s.ai.place || s.ai.country, out = [];
   if (!s.region && where) out.push(`${where} isn't one of the ${D.catalog.length} regions we cover yet.`);
-  else if (!s.region) out.push("The label doesn't say where the grapes were grown. Pick the region below if you know it.");
-  if (!s.vintage) out.push(s.nonVintage ? "It's a non-vintage wine (a blend of years), so there's no single year to rate." : "There's no vintage year on this label. Pick one below if it's printed elsewhere on the bottle.");
+  else if (!s.region) out.push("This label doesn't say where the grapes were grown. Add a photo of the back label, or pick the region below.");
+  if (!s.vintage) out.push(s.nonVintage ? "It's a non-vintage wine (a blend of years), so there's no single year to rate." : "There's no vintage year on this label. If it's printed elsewhere on the bottle, add a photo of that side, or pick the year below.");
   return out.join(" ");
 }
 function scanFromAI(ai) {
@@ -833,8 +854,16 @@ function scanFromAI(ai) {
   const cands = m.candidates.filter((c) => CAT[c.region]);
   const id = str(ai.region_id) && CAT[ai.region_id] ? ai.region_id : cands[0] ? cands[0].region : "";
   const y = Number.isInteger(ai.vintage) && ai.vintage >= 1950 && ai.vintage <= new Date().getFullYear() ? ai.vintage : null;
+  // What the winery's own website said (server lookup, only when the label left the region or year out).
+  const w = ai.web && typeof ai.web === "object" && str(ai.web.site) ? { site: str(ai.web.site), note: str(ai.web.note) || str(ai.web.skipped),
+    region: str(ai.web.region_id) && CAT[ai.web.region_id] ? ai.web.region_id : "", place: str(ai.web.place),
+    year: Number.isInteger(ai.web.current_vintage) && !y ? ai.web.current_vintage : null } : null;
+  const fromWeb = !id && w && w.region ? w.region : "";
   SCAN = { ai: { producer: str(ai.producer), wine: str(ai.wine), grape: str(ai.grape), place: str(ai.place), country: str(ai.country) },
-           cands, region: id, vintage: y, nonVintage: ai.non_vintage === true && !y, notLabel: ai.not_label === true || ai.drink === "not_a_drink", drink: str(ai.drink) };
+           prior: { producer: str(ai.producer), wine: str(ai.wine), grape: str(ai.grape), place: str(ai.place), country: str(ai.country),
+                    website: str(ai.website), drink: str(ai.drink), vintage: y },
+           web: w, regionFromWeb: !!fromWeb,
+           cands, region: id || fromWeb, vintage: y, nonVintage: ai.non_vintage === true && !y, notLabel: ai.not_label === true || ai.drink === "not_a_drink", drink: str(ai.drink) };
 }
 function viewScan() {
   if (!SCAN) scanFrom(EXAMPLE_TEXT, true);
@@ -843,13 +872,12 @@ function viewScan() {
   <div class="scan-grid">
     <section class="panel">
       <div style="display:grid;gap:6px"><h2>Scan a wine label</h2>
-        <p class="sub">Photograph the front label, straight on and close enough to fill the frame. We read the region and the year, then show how that vintage turned out.</p></div>
+        <p class="sub">Photograph the label straight on, close enough to fill the frame. If the year and the region are on different sides of the bottle, choose both photos (up to ${Scanner.MAX_PHOTOS}). We read the region and the year, then show how that vintage turned out.</p></div>
       ${canScan ? `<label class="drop" id="drop" for="photo">
-        <input id="photo" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
-        <b>Choose or take a photo</b><span>or drop one here · JPEG, PNG, WebP or HEIC (iPhone)</span></label>`
+        <input id="photo" type="file" multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
+        <b>Choose or take photos</b><span>front and back of one bottle · or drop them here · JPEG, PNG, WebP or HEIC (iPhone)</span></label>`
         : `<p class="err">This browser can't read photos on the device. Choose the region and year on the right instead.</p>`}
       <p class="privacy">${LOCK}<span id="privacy"><b>Your photo isn't saved.</b></span></p>
-      <div id="signin" hidden></div>
       <ol class="steps" id="steps">${STEPS.map(([k, t]) => `<li data-k="${k}"><span>${t}</span><span class="pct"></span></li>`).join("")}</ol>
       <p class="err" id="scan-err" role="alert" hidden></p>
       <p class="sub">Works best with the front label filling most of the frame, in good light.</p>
@@ -858,41 +886,113 @@ function viewScan() {
   </div>`;
   if (canScan) {
     const input = $("photo"), drop = $("drop");
-    input.onchange = () => { const f = input.files[0]; input.value = ""; if (f) runScan(f); };
+    input.onchange = () => { const f = [...input.files]; input.value = ""; if (f.length) runScan(f); };
     drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
     drop.ondragleave = () => drop.classList.remove("over");
-    drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) runScan(f); };
+    drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); const f = [...e.dataTransfer.files]; if (f.length) runScan(f); };
   }
   renderScanResult();
   renderReaderInfo();
 }
 /* Who reads the label: Claude inside claude.ai, Claude via this site's backend, or this device. */
 async function renderReaderInfo() {
-  const reader = await Scanner.claudeReader(), p = $("privacy"), box = $("signin");
+  const reader = await Scanner.claudeReader(), p = $("privacy");
   if (!p) return;
   if (reader && reader.kind === "artifact") {
-    p.innerHTML = "<b>Your photo isn't saved.</b> To read the label, a reduced copy is sent to Claude on your Claude account (it asks your permission the first time). If you say no, the label is read on this device instead, less accurately.";
+    p.innerHTML = "<b>Your photo isn't saved.</b> To read the label, a reduced copy is read by the AI on your claude.ai account (it asks your permission the first time). If you say no, the label is read on this device instead, less accurately.";
     return;
   }
   const st = reader ? await Scanner.serverStatus() : null;
   if (!st) { p.innerHTML = "<b>Your photo never leaves this device.</b> The label is read right here in your browser, then the photo is dropped."; return; }
-  p.innerHTML = `<b>Your photo isn't saved.</b> A reduced copy goes to Claude (Anthropic's API) to read the label and is discarded straight after; this site never stores it. Limit: ${st.per_minute} reads a minute${st.signed_in ? " (signed in)" : " per visitor"}. Past that, the label is read on this device instead, less accurately.`;
-  if (!st.sign_in_available) return;
-  box.hidden = false;
-  box.innerHTML = st.signed_in
-    ? `<p class="sub">Signed in. <button type="button" class="linkbtn" id="signout">Sign out</button></p>`
-    : `<form class="signin" id="signin-form"><label class="sub" for="code">Owner access code</label>
-        <input id="code" type="password" autocomplete="current-password" required maxlength="200">
-        <button type="submit">Sign in</button><span class="sub" id="signin-msg" role="status"></span></form>`;
-  if (st.signed_in) $("signout").onclick = async () => { await Scanner.signOut(); renderReaderInfo(); };
-  else $("signin-form").onsubmit = async (e) => {
-    e.preventDefault(); const msg = $("signin-msg");
-    try { await Scanner.signIn($("code").value); renderReaderInfo(); }
+  p.innerHTML = `<b>Your photo isn't saved.</b> A reduced copy is sent to an AI service (Anthropic) to read the label and is discarded straight after; this site never stores it. Limit: ${st.per_minute} reads a minute${st.signed_in ? " (signed in)" : " per visitor"}. Past that, the label is read on this device instead, less accurately.`;
+}
+/* ---------- owner sign-in (#login) and the training data (#training, owner only) ---------- */
+function setAccount(st) {
+  const on = !!(st && st.signed_in), a = $("acct");
+  a.hidden = !(st && st.sign_in_available);
+  a.textContent = on ? "Signed in · sign out" : "Owner sign-in";
+  a.href = on ? "#signout" : "#login";
+  $("tab-training").hidden = !on;
+}
+async function viewLogin() {
+  const st = await Scanner.serverStatus(true); setAccount(st);
+  if (st && st.signed_in) { location.hash = "#training"; return; }
+  $("view").innerHTML = `<section class="panel login">
+    <h2>Owner sign-in</h2>
+    <p class="sub">For the site's owner: shows the training data and turns on the winery-website lookup when scanning labels. Everyone else can use the whole site without signing in.</p>
+    ${st && st.sign_in_available ? `<form class="signin" id="signin-form"><label class="sub" for="code">Access code</label>
+      <input id="code" type="password" autocomplete="current-password" required maxlength="200">
+      <button type="submit">Sign in</button><span class="sub" id="signin-msg" role="status"></span></form>`
+      : `<p class="err">Sign-in isn't available right now.</p>`}
+  </section>`;
+  const f = $("signin-form"); if (!f) return;
+  $("code").focus();
+  f.onsubmit = async (e) => {
+    e.preventDefault(); const msg = $("signin-msg"); msg.textContent = "";
+    try { setAccount(await Scanner.signIn($("code").value) && await Scanner.serverStatus(true)); location.hash = "#training"; }
     catch (err) { msg.textContent = err.message; }
   };
 }
+const TRAIN_COLS = { region: ["Region", ""], vintage: ["Vintage", ""], score: ["Score", "critics"], gdd: ["Heat (GDD)", "°C·days"],
+  season_tavg: ["Season mean", "°C"], harvest_rain: ["Harvest rain", "mm"], winter_rain: ["Winter rain", "mm"], flowering_rain: ["Flowering rain", "mm"],
+  heat_days: ["Days >35°C", "days"], frost_days: ["Spring frost", "days"], diurnal_range: ["Day–night range", "°C"], winter_min_tmin: ["Winter low", "°C"],
+  harvest_tmax_max: ["Harvest high", "°C"], fire_frp_100km: ["Fire power", "MW, 100 km"], fire_days_100km: ["Fire days", "100 km"] };
+let TRAIN = null;
+async function viewTraining() {
+  const v = $("view");
+  v.innerHTML = `<section class="panel"><p class="sub">Loading the training data…</p></section>`;
+  if (!TRAIN) {
+    const r = await fetch("api/training", { credentials: "same-origin", cache: "no-store" }).catch(() => null);
+    if (!r || !r.ok) {
+      const d = r ? (await r.json().catch(() => ({}))).detail || {} : {};
+      setAccount(await Scanner.serverStatus(true));
+      v.innerHTML = `<section class="panel"><h2>Training data</h2><p class="sub">${esc(d.message || "Couldn't load the training data.")}</p>
+        ${r && r.status === 401 ? `<p><a href="#login">Sign in</a></p>` : ""}</section>`;
+      return;
+    }
+    TRAIN = await r.json();
+  }
+  const ci = Object.fromEntries(TRAIN.columns.map((c, i) => [c, i]));
+  const cols = Object.keys(TRAIN_COLS).filter((c) => c in ci);
+  const st = { region: "", sort: "region", dir: 1 };
+  const regions = [...new Set(TRAIN.rows.map((r) => r[ci.region]))].sort();
+  v.innerHTML = `<section class="panel train">
+    <div style="display:grid;gap:6px"><h2>Training data</h2>
+      <p class="sub">${esc(TRAIN.about)} Visible only when you're signed in. Updated ${esc(TRAIN.generated)}.</p></div>
+    <div class="form-row train-ctl">
+      <label class="field" for="train-region">Region
+        <select id="train-region"><option value="">All ${regions.length} regions</option>${regions.map((r) => `<option value="${esc(r)}">${esc(CAT[r] ? nameOf(CAT[r]) : r)}</option>`).join("")}</select></label>
+      <button type="button" class="linkbtn" id="train-csv">Download CSV</button>
+      <span class="sub" id="train-count"></span>
+    </div>
+    <div class="tablewrap"><table class="train-tbl"><thead><tr>${cols.map((c) => `<th scope="col"><button type="button" data-c="${c}">${TRAIN_COLS[c][0]}${TRAIN_COLS[c][1] ? `<small>${TRAIN_COLS[c][1]}</small>` : ""}</button></th>`).join("")}</tr></thead><tbody id="train-body"></tbody></table></div>
+  </section>`;
+  const rows = () => TRAIN.rows.filter((r) => !st.region || r[ci.region] === st.region)
+    .sort((a, b) => { const x = a[ci[st.sort]], y = b[ci[st.sort]];
+      return (x == null) - (y == null) || (x < y ? -st.dir : x > y ? st.dir : a[ci.vintage] - b[ci.vintage]); });
+  const draw = () => {
+    const rs = rows();
+    $("train-count").textContent = `${rs.length.toLocaleString()} region-vintages`;
+    $("train-body").innerHTML = rs.map((r) => `<tr>${cols.map((c) => { const x = r[ci[c]];
+      return c === "region" ? `<th scope="row"><a href="#${H(x)}">${esc(CAT[x] ? nameOf(CAT[x]) : x)}</a></th>` : `<td>${x == null ? "–" : esc(x)}</td>`; }).join("")}</tr>`).join("");
+    v.querySelectorAll("thead button").forEach((b) => b.setAttribute("aria-sort", b.dataset.c === st.sort ? (st.dir > 0 ? "ascending" : "descending") : "none"));
+  };
+  $("train-region").onchange = (e) => { st.region = e.target.value; draw(); };
+  v.querySelector("thead").onclick = (e) => { const b = e.target.closest("button"); if (!b) return;
+    st.dir = st.sort === b.dataset.c ? -st.dir : (b.dataset.c === "region" ? 1 : -1); st.sort = b.dataset.c; draw(); };
+  $("train-csv").onclick = () => {
+    const q = (x) => x == null ? "" : /[",\n]/.test(String(x)) ? `"${String(x).replace(/"/g, '""')}"` : String(x);
+    const csv = [TRAIN.columns.join(","), ...rows().map((r) => r.map(q).join(","))].join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = `training_${st.region || "all"}_${TRAIN.generated}.csv`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  draw();
+}
 
-async function runScan(file) {
+/* files: 1-3 photos of one bottle. prior: what an earlier photo of the same bottle said (text only). */
+async function runScan(files, prior) {
   const steps = [...$("steps").children], err = $("scan-err"), drop = $("drop");
   let current = null;
   const set = (k, p) => {
@@ -901,12 +1001,19 @@ async function runScan(file) {
     if (p != null && steps[idx]) steps[idx].querySelector(".pct").textContent = `${Math.round(p * 100)}%`;
   };
   err.hidden = true; drop.classList.add("busy");
+  if (files.length > Scanner.MAX_PHOTOS) { err.textContent = `Using the first ${Scanner.MAX_PHOTOS} photos.`; err.hidden = false; }
   try {
-    const r = await Scanner.readLabel(file, set, D.catalog);
-    file = null; // drop our reference to the photo
+    const r = await Scanner.readLabel(files, set, D.catalog, prior);
+    files = null; // drop our references to the photos
     set("match");
+    const before = prior && SCAN && !SCAN.example ? SCAN : null;
     try { if (r.ai) scanFromAI(r.ai); else { scanFrom(r.text, false); SCAN.fallback = r.fallback; SCAN.why = r.why; } }
     catch { SCAN = { cands: [], region: "", vintage: null, text: "" }; }
+    // Another photo of the same bottle, read on this device (e.g. over the rate limit): it can only
+    // fill what the earlier reading left out, never replace it.
+    if (before && !r.ai) SCAN = { ...before, region: before.region || SCAN.region, vintage: before.vintage || SCAN.vintage,
+                                  cands: before.region ? before.cands : SCAN.cands, fallback: true, why: SCAN.why,
+                                  added: SCAN.vintage && !before.vintage ? `year ${SCAN.vintage}` : SCAN.region && !before.region ? "the region" : "" };
     steps.forEach((li) => (li.className = "done"));
     renderScanResult();
   } catch (e) {
@@ -916,6 +1023,14 @@ async function runScan(file) {
   } finally { drop.classList.remove("busy"); }
 }
 
+/* What the winery's website added, kept apart from what the label itself says. */
+function webLine(s) {
+  const w = s.web; if (!w) return "";
+  const bits = [];
+  if (s.regionFromWeb) bits.push(`Region from the winery's website: <b>${esc(nameOf(CAT[s.region]))}</b>${w.place ? ` (${esc(w.place)})` : ""}.`);
+  if (w.year && s.vintage !== w.year) bits.push(`The site currently sells the <b>${w.year}</b>; your bottle may be older. <button type="button" class="linkbtn" id="use-web-year">Use ${w.year}</button>`);
+  return `<p class="evidence webinfo">Checked <code>${esc(w.site)}</code>: ${bits.join(" ")} ${w.note ? esc(w.note) : ""}</p>`;
+}
 function renderScanResult() {
   const s = SCAN, el = $("scan-result"); if (!el) return;
   const top = s.cands.find((c) => c.region === s.region);
@@ -930,8 +1045,14 @@ function renderScanResult() {
       <label class="field" for="scan-year">Vintage
         <input id="scan-year" type="number" inputmode="numeric" min="1950" max="${new Date().getFullYear()}" placeholder="2019" value="${s.vintage || ""}"></label>
     </div>
-    <p class="evidence">${s.ai ? readAs(s) : `${top && top.why.length ? `Matched ${top.why.slice(0, 3).map((w) => `<code>${w}</code>`).join(" ")}` : s.text ? "No region name recognised." : ""}${s.vintage ? ` · year <code>${s.vintage}</code>` : s.text ? " · no year found" : ""}.${s.fallback ? ` Read on this device${s.why ? `: ${esc(s.why)}` : ", because Claude wasn't available"}.` : ""}`} Check both and correct them if needed.</p>
+    ${webLine(s)}
+    <p class="evidence">${s.ai ? readAs(s) + (s.fallback ? ` The extra photo was read on this device${s.why ? ` (${esc(s.why)})` : ""}: ${s.added ? `it added ${esc(s.added)}` : "it added nothing new"}.` : "") : `${top && top.why.length ? `Matched ${top.why.slice(0, 3).map((w) => `<code>${w}</code>`).join(" ")}` : s.text ? "No region name recognised." : ""}${s.vintage ? ` · year <code>${s.vintage}</code>` : s.text ? " · no year found" : ""}.${s.fallback ? ` Read on this device${s.why ? `: ${esc(s.why)}` : ", because the online reader wasn't available"}.` : ""}`} Check both and correct them if needed.</p>
+    ${s.ai && !s.notLabel ? `<label class="linkbtn addphoto">Add another photo of this bottle<input id="photo-more" type="file" multiple hidden accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"></label>` : ""}
     <div class="prog" id="prog">${prognosis(s.region, s.vintage, s.nonVintage)}</div>`;
+  const more = $("photo-more");
+  if (more) more.onchange = () => { const f = [...more.files]; more.value = ""; if (f.length) runScan(f, s.prior); };
+  const useYear = $("use-web-year");
+  if (useYear) useYear.onclick = () => { s.vintage = s.web.year; renderScanResult(); };
   const redraw = () => ($("prog").innerHTML = prognosis(s.region, s.vintage, s.nonVintage));
   $("scan-region").onchange = (e) => { s.region = e.target.value; renderScanResult(); };
   $("scan-year").oninput = (e) => { const v = +e.target.value; s.vintage = v >= 1950 && v <= new Date().getFullYear() ? v : null; redraw(); };
@@ -974,7 +1095,7 @@ function prognosis(id, y, nonVintage) {
     const worst = recent.length ? recent.reduce((a, h) => (h.score < a.score ? h : a)) : null;
     return `<div class="note">${nonVintage
         ? "<b>This looks like a non-vintage wine.</b> It's a blend of several years, made to taste the same every year, so there's no single vintage to rate."
-        : "<b>No year on the front label.</b> Most wines print it on the back label or the neck. Check there, then tap that year below."}</div>
+        : "<b>No year on this label.</b> Most wines print it on the other label or the neck. Add a photo of it above, or tap the year below."}</div>
       ${strip}
       ${avg != null ? `<p class="sub">Over the last ${recent.length} scored years, ${nameOf(c)} averaged <b>${avg.toFixed(0)}</b>. The weakest was ${worst.vintage} (${worst.score}).</p>` : ""}`;
   }
@@ -1041,10 +1162,13 @@ function route() {
   let tab = "chart";
   if (h === "early-read") { tab = "early"; viewEarly(); }
   else if (h === "scan") { tab = "scan"; viewScan(); }
+  else if (h === "login") { tab = "login"; viewLogin(); }
+  else if (h === "training") { tab = "training"; viewTraining(); }
+  else if (h === "signout") { Scanner.signOut().then((st) => { TRAIN = null; setAccount(st); location.hash = "#chart"; }); return; }
   else if (reg) { tab = "region"; lastRegion = reg.id; viewRegion(reg.id, reg.year); }
   else viewChart();
   $("tab-region").href = `#${H(lastRegion)}`;
-  ["chart", "early", "region", "scan"].forEach((t) => $(`tab-${t}`).setAttribute("aria-current", t === tab ? "page" : "false"));
+  ["chart", "early", "region", "scan", "training"].forEach((t) => $(`tab-${t}`).setAttribute("aria-current", t === tab ? "page" : "false"));
 }
 
 fetch("data.json").then((r) => r.json()).then((d) => {
@@ -1057,6 +1181,7 @@ fetch("data.json").then((r) => r.json()).then((d) => {
     <p><b>Sources.</b> Weather: ${d.sources.weather}. Scores: ${d.sources.scores}, used for analysis. Regional weather is not vineyard weather, and one publication's scores reflect its own palate. Not investment advice.</p>`;
   route();
   addEventListener("hashchange", route);
+  Scanner.serverStatus().then(setAccount);
   let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { if (parseRegionHash(location.hash.slice(1))) route(); }, 150); });
 }).catch(() => { $("view").innerHTML = '<p class="err">Couldn\'t load data.json. Serve this folder over HTTP (python3 -m http.server) rather than opening the file directly.</p>'; });
 </script>

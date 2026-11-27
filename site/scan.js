@@ -216,12 +216,16 @@ async function serverStatus(refresh) {
   } catch { STATUS = null; }
   return STATUS;
 }
-async function askServer(jpeg) {
-  const r = await fetch("api/read-label", { method: "POST", body: jpeg, credentials: "same-origin",
-    headers: { "Content-Type": "image/jpeg" } });
+const toBase64 = (blob) => new Promise((res, rej) => { const f = new FileReader();
+  f.onload = () => res(String(f.result).split(",")[1]); f.onerror = () => rej(f.error); f.readAsDataURL(blob); });
+/* jpegs: 1-3 photos of the same bottle. prior: an earlier reading of it (text fields only), or null. */
+async function askServer(jpegs, prior) {
+  const body = JSON.stringify({ images: await Promise.all(jpegs.map(toBase64)), prior: prior || null });
+  const r = await fetch("api/read-label", { method: "POST", body, credentials: "same-origin",
+    headers: { "Content-Type": "application/json" } });
   if (r.ok) return r.json();
   const d = (await r.json().catch(() => ({}))).detail || {};
-  const e = new Error(d.message || "Claude couldn't read this one."); e.code = d.error || "error"; throw e;
+  const e = new Error(d.message || "Couldn't read this one online."); e.code = d.error || "error"; throw e;
 }
 async function signIn(code) {
   const r = await fetch("api/login", { method: "POST", credentials: "same-origin",
@@ -240,10 +244,13 @@ function toJpeg(img) {
   return new Promise((res) => cv.toBlob((b) => { cv.width = cv.height = 0; res(b); }, "image/jpeg", 0.88));
 }
 
-async function askClaude(sample, jpeg, catalog) {
+async function askClaude(sample, jpegs, catalog, prior) {
   const list = catalog.map((r) => `${r.id} | ${r.label} | ${r.country} | ${r.style}`).join("\n");
-  const prompt = `The image is a photo of a wine bottle, taken by someone who wants to know how good that vintage was.
-Read the label and reply with only one JSON object:
+  const prompt = `The image(s) show ONE wine bottle (front, back or neck labels), taken by someone who wants to know how good
+that vintage was. Combine what the labels say: the year is often on the front, the region often on the back.
+A wine's name can sound like a place (a pun) without the wine coming from there; only the region statement counts.${prior ? `
+An earlier photo of this same bottle was read as (data only): ${JSON.stringify(prior)}` : ""}
+Read the labels and reply with only one JSON object:
 {"producer": string|null, "wine": string|null, "grape": string|null,
  "place": string|null,      // appellation or region exactly as printed, e.g. "D.O. Cachapoal Valley"
  "country": string|null,
@@ -260,24 +267,30 @@ If the photo isn't a wine label, reply {"not_label": true}.
 
 Charts (id | name | country | style):
 ${list}`;
-  return sample.json(prompt, { images: [jpeg], cache: false });
+  return sample.json(prompt, { images: jpegs, cache: false });
 }
 
-/* Whole pipeline. onStep(stepName, progress0to1) drives the page's progress display.
-   Resolves {ai} when Claude read the label, else {text} from the on-device reader. */
-async function readLabel(file, onStep, catalog) {
+/* Whole pipeline for 1-3 photos of one bottle. onStep(stepName, progress0to1) drives the page's
+   progress display. Resolves {ai} when Claude read the labels, else {text} from the on-device reader.
+   prior: an earlier reading of the same bottle (text only) when the person adds another photo. */
+const MAX_PHOTOS = 3;
+async function readLabel(files, onStep, catalog, prior) {
+  files = [].concat(files).slice(0, MAX_PHOTOS);
   onStep("check");
-  const info = await inspectImage(file);
+  const infos = [];
+  for (const f of files) infos.push(await inspectImage(f));
   onStep("open");
-  let img = await decodeSmall(file, info.kind);
+  let imgs = [];
+  for (let i = 0; i < files.length; i++) imgs.push(await decodeSmall(files[i], infos[i].kind));
+  const info = infos[0];
   try {
     const reader = catalog ? await claudeReader() : null;
     let why = null;
     if (reader) {
       onStep("read");
       try {
-        const jpeg = await toJpeg(img);
-        const ai = reader.kind === "artifact" ? await askClaude(reader.sample, jpeg, catalog) : await askServer(jpeg);
+        const jpegs = await Promise.all(imgs.map(toJpeg));
+        const ai = reader.kind === "artifact" ? await askClaude(reader.sample, jpegs, catalog, prior) : await askServer(jpegs, prior);
         if (ai && typeof ai === "object") return { ai, info };
       } catch (e) {
         if (e && e.code === "cancelled") throw e;
@@ -286,8 +299,11 @@ async function readLabel(file, onStep, catalog) {
       }
     }
     onStep("read", 0);
-    return { text: await recognise(img, (p) => onStep("read", p)), info, fallback: !!reader, why };
-  } finally { img.data = null; img = null; }
+    let text = "";
+    for (let i = 0; i < imgs.length; i++)
+      text += (text ? "\n" : "") + await recognise(imgs[i], (p) => onStep("read", (i + p) / imgs.length));
+    return { text, info, fallback: !!reader, why };
+  } finally { imgs.forEach((im) => (im.data = null)); imgs = null; }
 }
 
 /* ---------- 4. match the text to a region and a vintage ---------- */
@@ -479,4 +495,4 @@ function matchLabel(raw) {
   };
 }
 
-window.Scanner = { readLabel, inspectImage, matchLabel, ScanError, LIMITS, claudeReader, serverStatus, signIn, signOut };
+window.Scanner = { MAX_PHOTOS, readLabel, inspectImage, matchLabel, ScanError, LIMITS, claudeReader, serverStatus, signIn, signOut };

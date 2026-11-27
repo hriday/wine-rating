@@ -27,3 +27,6 @@ outputs/results/weather_only_predictions.csv
 outputs/results/weather_only_test.csv
 outputs/results/predictions_*.csv
 outputs/results/quick/
+
+# Owner-only exports (training data with critics scores): never committed
+private/
